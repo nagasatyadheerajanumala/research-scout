@@ -9,3 +9,5 @@ reports/
 build/
 dist/
 .DS_Store
+node_modules/
+.local-data/
