@@ -1,92 +1,123 @@
 # Research Scout
 
-**A research workflow that keeps the evidence attached.**
+**A bounded research agent that searches, follows up, and checks its claims.**
 
-Give Scout a focused AI engineering question. It searches a bounded set of original-source release feeds, reads matching material, checks dates, removes exact duplicates, and produces a local evidence report. Add an OpenAI API key to turn that evidence into a cited, AI-assisted brief.
+Research Scout takes a question through an actual loop: plan searches → discover sources on the web → read source passages → draft claims → verify each claim in a separate model call → research gaps or counterevidence → verify again. It produces a report that separates supported claims, contradicted claims, and insufficient evidence.
 
-[Project & walkthrough](https://dheerajanumala.com/research-scout) · [Explore a saved report](https://dheerajanumala.com/research-scout-demo/)
+[Project page](https://dheerajanumala.com/research-scout) · [Saved live research report](https://dheerajanumala.com/research-scout-demo/)
 
-## Run it
+## Start with the code
 
-Python **3.11+**. No runtime dependencies or API key needed for evidence collection.
+| File | What it implements |
+| --- | --- |
+| [`agent.py`](research_scout/agent.py) | The research loop, follow-up decisions, budgets, and failure recovery |
+| [`search.py`](research_scout/search.py) | Live web search; selected URLs must appear in observed search results |
+| [`documents.py`](research_scout/documents.py) | Source fetching, text fingerprints, and passages with source offsets |
+| [`verification.py`](research_scout/verification.py) | Separate semantic claim review plus exact-quote validation |
+| [`models.py`](research_scout/models.py) | Restricted Codex CLI adapter using your existing sign-in |
+| [`agent_report.py`](research_scout/agent_report.py) | HTML, Markdown, audit JSON, and separate local evidence snapshots |
+| [`cli.py`](research_scout/cli.py) | Commands and options |
+| [`tests/`](tests/) · [`evals/`](evals/) | Offline failure-path tests and live acceptance checks |
+
+## Run real research
+
+Requires **Python 3.11+**, macOS or Linux, and a signed-in [Codex CLI](https://developers.openai.com/codex/cli/). The adapter was tested with `codex-cli 0.171.0`. It uses the official CLI's saved authentication and consumes your account's model/search usage; it does not read or copy credentials. No separate search API key is needed.
 
 ```sh
 git clone https://github.com/nagasatyadheerajanumala/research-scout.git
 cd research-scout
-python3 -m research_scout sources
-python3 -m research_scout research "What changed in MCP transport and tool validation?" \
-  --source mcp-python --days 90 --limit 3
+codex login
+python3 -m research_scout research \
+  "In MCP 2025-06-18, is outputSchema mandatory, and how should tools signal execution errors?"
 ```
 
-Open the printed `index.html` path in your browser. Every run writes a new directory containing an HTML report, Markdown, JSON evidence, and local CSS/JS. Nothing is published or sent by email. You can also install the command in a virtual environment with `python3 -m pip install .` and use `research-scout`.
+Open the printed `index.html` path. The full workflow runs locally; the website contains a saved result, not a hosted research endpoint. Research Scout never publishes a report or emails it automatically.
 
-### Your own source URLs
+For an installed command, use a virtual environment and `python3 -m pip install .`, then `research-scout research "your question"`.
+
+## What happens in a run
+
+1. **Plan:** the model turns the question into subquestions and initial search queries, preserving requested versions and dates.
+2. **Search:** native live web search runs through Codex. The adapter records actual search events and results. A model-suggested URL absent from those results is rejected.
+3. **Read:** the application fetches selected public HTTPS documents. It keeps relevant passages, original URLs, date provenance, text hashes, and offsets. Search snippets are not treated as evidence.
+4. **Draft:** the model proposes up to six factual claims, citing specific fetched passages.
+5. **Verify:** a separate, stateless model call checks each claim's meaning against the passages, including scope, conditions, versions, numbers, and MUST/SHOULD distinctions. It returns `supported`, `contradicted`, or `insufficient`. Its evidence quotes must also exactly match the fetched passages; a fabricated quote downgrades the claim to insufficient.
+6. **Follow up:** the model chooses new searches for unresolved subquestions, exceptions, or counterevidence. The next round fetches more sources and repeats drafting and verification.
+7. **Report:** only supported claims go into the accepted answer. Rejected claims, gaps, search history, budget limits, and errors remain inspectable.
+
+By default, drafting and verification use separate calls to the same model. `--verify-model MODEL_ID` lets you choose another model your Codex account can access. This is model-assisted source verification, **not independent proof that a publisher is correct**, and it can still miss context or misjudge a passage.
+
+## Control the scope
 
 ```sh
-python3 -m research_scout research "How does MCP streamable HTTP work?" \
-  --url https://modelcontextprotocol.io/specification/2025-11-25/basic/transports \
-  --include-undated
+python3 -m research_scout research "Your question" \
+  --rounds 2 --max-searches 4 --max-sources 10 --max-model-calls 14 \
+  --out reports/my-question
 ```
 
-URLs alone disable automatic feed selection. Add `--source` to combine both. Only public HTTPS HTML/text pages are supported; JavaScript-only pages, PDFs, private networks, and authenticated sources are outside v0.1. An unreadable page becomes a coverage error, never a fabricated summary.
-
-### Optional AI synthesis
-
-Set `OPENAI_API_KEY` through your normal environment/secret manager. Then choose a model available to your account with **Responses API structured-output support**:
-
-```sh
-python3 -m research_scout research "What changed in MCP tool validation?" \
-  --source mcp-python --days 90 --ai --model YOUR_MODEL_ID
-```
-
-This sends the question and retained excerpts/metadata to OpenAI in one API request. API usage may be billed by your provider. Scout sets `store: false`, provides no tools, and caps output at 4,000 tokens. It does not reuse your ChatGPT/CLI subscription credentials. See the [Responses reference](https://developers.openai.com/api/reference/resources/responses/methods/create) and [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
-
-AI findings are labeled **interpretation**. Each needs an existing source ID. Unknown or missing IDs reject the entire synthesis, preserving the evidence report. A citation-ID check **does not prove that the excerpt supports the claim**. The conflict section is model-assisted; evidence-only runs explicitly say it was not assessed.
-
-## Scope and controls
-
-| Option | Behavior |
+| Option | Default and boundary |
 | --- | --- |
-| `--source NAME` | Repeat for explicit feeds; otherwise choose channels by question keywords. |
-| `--url URL` | Up to 8 public HTTPS articles. |
-| `--days 14` | Default rolling publication window; 1–365 days. |
-| `--limit 6` | Retain up to 6 sources by default; maximum 12. |
-| `--catch-up` | Allow older items with their original dates and a visible label. |
-| `--include-undated` | Allow sources whose publication time is unknown; label them. |
-| `--as-of ISO_TIMESTAMP` | Reproduce date filtering; a date without time means midnight UTC. |
-| `--out DIRECTORY` | Write to a new or empty directory; never overwrite an earlier report. |
+| `--rounds` | 2; accepts 1–4 |
+| `--max-searches` | 4 logical search calls; accepts 1–8 |
+| `--max-sources` | 10 documents; accepts 1–16; space is reserved for later rounds |
+| `--max-model-calls` | 14 total planning/search/draft/verification calls; accepts 3–24 |
+| `--model` | CLI default model; optionally choose an accessible model ID |
+| `--verify-model` | Same model, separate call; optionally choose a different model |
+| `--out` | A new timestamped directory; existing reports are not overwritten |
 
-Built-in channels: OpenAI Python SDK, Anthropic Python SDK, LangGraph, MCP Python SDK, vLLM, and the Hugging Face blog. GitHub discovery uses the public [releases endpoint](https://docs.github.com/en/rest/releases/releases#list-releases), without authentication, so public rate limits apply. A scan reads at most 30 releases or 60 feed entries per channel and attempts at most 12 feed-linked article reads. Each source request has a 15-second time budget and a 2 MB body cap. No blind retries.
+A native search call may expand into multiple backend queries. The audit records the observed queries; the logical search budget is not a billing guarantee. Each model call times out after 150 seconds without an automatic retry. Source reads have a 15-second budget and a 2 MB response cap. Documents are limited to 500,000 normalized characters; up to six 1,200-character passages per document enter the model context. At most twice the source limit is attempted. These are bounded runs, not exhaustive research.
 
-The report preserves source URLs, publisher-provided publication dates and their provenance, retrieval timestamps, a text fingerprint, one short matching excerpt per source, exclusions, and failures. Dates are not inferred from model memory or from `dateModified`. Duplicate checks cover canonical URLs and identical normalized text, not semantic duplicates.
+Exit code **0** means the bounded research run completed with supported claims and no recorded errors. **3** means partial/unresolved research; the report still includes available evidence and the reason it stopped. Invalid command options use exit code **2**.
 
-Exit codes: **0** = evidence produced (inspect coverage for partial failures), **2** = invalid invocation or failed/rejected AI synthesis, **3** = no qualifying evidence. A no-match scan still writes a report; it does not claim that nothing happened in the world.
+## Inspect and share the output
 
-## What is working in v0.1
+The report directory contains `index.html`, `report.md`, `report.json`, `report.css`, and `report.js`. It can be opened directly in a browser or served as static files. The JSON contains claim verdicts, passage references, source offsets/hashes, actual search queries, and model-call usage.
 
-- Live source discovery and read-only fetching, with explicit date and coverage checks.
-- Local reports with expandable evidence details, freshness filters, and downloads.
-- Optional tool-free OpenAI synthesis with a strict schema and citation-ID validation.
-- Tests for stale/future/unknown dates, bad citations, duplicate sources, unreadable pages, request bounds, private-address rejection, escaping, and failure recovery.
+Full fetched text and passages are saved separately under `.scout/evidence/`, which is gitignored. They support local inspection and replay; they are not included in the shareable report. Public reports contain at most one short source quotation per document. No source credentials, provider tokens, or model chain-of-thought are saved.
 
-The included MCP example is an **evidence-mode snapshot collected on November 27, 2026**, using a 90-day window. It is not a live news feed or an AI-generated answer. Its run settings and original dates are in [`examples/mcp-transport/report.json`](examples/mcp-transport/report.json).
+## Test it
 
-**Validation boundary:** source collection was exercised against live public endpoints. The optional OpenAI path was tested with simulated API responses, including refusals and invalid citations; no paid live-model request was run during initial development. Do not interpret the example as evidence that semantic claim verification works.
-
-## Develop
+Offline tests do not call models or the network:
 
 ```sh
 python3 -m unittest discover -s tests -v
-python3 -m compileall -q research_scout
 ```
 
-Architecture, threat boundaries, and next steps: [docs/design.md](docs/design.md).
+An optional GitHub Actions template is in `docs/github-actions-tests.yml`. Copy it to `.github/workflows/tests.yml` with a connection that can manage workflows to enable the offline suite on pushes and pull requests. CI is not enabled by the template alone.
 
-## Next experiments
+Live acceptance checks use your signed-in Codex account. They run a real research question and a separate nine-case semantic evaluation covering modal strength, unsupported numbers, compound claims, release restrictions, and an instruction embedded in source text:
 
-- Compare each generated claim against a larger evidence passage using an independent verifier and a hand-labeled evaluation set.
-- Add optional search-provider discovery, with the same evidence requirements and bounded requests.
-- Improve near-duplicate detection and relevance ranking; measure what was missed.
-- Support full passages for private analysis while retaining short public excerpts.
+```sh
+python3 evals/run_live.py --out reports/live-acceptance
+```
 
-MIT-licensed code. Third-party excerpts in the example retain their original owners' rights and link to their sources.
+To avoid repeating a research run you just completed:
+
+```sh
+python3 evals/run_live.py \
+  --research-report reports/my-question/report.json \
+  --out reports/live-acceptance
+```
+
+The authored cases are a small acceptance set, not a general accuracy benchmark. See the saved validation record in `evals/results/` for what was actually exercised.
+
+## Keep the simpler collector
+
+The original v0.1 feed workflow is still available as **`collect`**. In v0.2, `research` runs the agent above.
+
+```sh
+python3 -m research_scout sources
+python3 -m research_scout collect "MCP tool validation" --source mcp-python --days 90
+```
+
+`collect` requires no model sign-in or key. Its optional `--ai --model MODEL_ID` mode uses `OPENAI_API_KEY` for one synthesis request; it does **not** perform the iterative research/verification loop. The old evidence-only example is retained under `examples/mcp-transport/` for comparison.
+
+## Limits
+
+- Search ranking and passage selection can miss relevant evidence; contradictory sources may remain undiscovered.
+- Supported claims reflect a model judgment over retrieved passages. Exact-quote checks prevent invented evidence strings, not every reasoning mistake.
+- Only public HTML/plain-text documents are fetched. PDFs, login-gated pages, and JavaScript-only content may fail; failures are recorded.
+- Unknown publication dates remain unknown. A versioned URL is not proof of a publication date.
+- The Codex adapter uses an isolated temporary working directory, read-only sandbox, disabled shell tools, disabled plugins/hooks, and no project instructions. Reasoning calls also disable web search. This is a local CLI, not a hardened multi-user service.
+
+[Architecture and trust boundaries](docs/design.md). MIT-licensed code; third-party source material retains its original rights.

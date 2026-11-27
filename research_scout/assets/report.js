@@ -20,3 +20,18 @@ if (select) {
     }
   });
 }
+
+const claimFilter = document.querySelector('#claim-filter');
+if (claimFilter) {
+  const claims = [...document.querySelectorAll('.claim-card')];
+  claimFilter.closest('label').hidden = false;
+  const updateClaims = () => {
+    claims.forEach(card => {
+      card.hidden = claimFilter.value === 'supported' ? card.dataset.verdict !== 'supported'
+        : claimFilter.value === 'rejected' ? card.dataset.verdict === 'supported' : false;
+    });
+    document.querySelector('#claim-count').textContent = `${claims.filter(c => !c.hidden).length} of ${claims.length} claims shown`;
+  };
+  claimFilter.addEventListener('change', updateClaims);
+  updateClaims();
+}

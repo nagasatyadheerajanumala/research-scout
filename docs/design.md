@@ -1,50 +1,68 @@
-# Research Scout v0.1 — design and boundaries
+# Research Scout v0.2 — design and boundaries
 
-## Goal
+## Purpose
 
-A solo startup engineer should be able to inspect the evidence behind an engineering brief in minutes. The first version prioritizes traceability and honest failure over broad search coverage. It runs locally, needs no database or background service, and cannot publish or mutate external systems.
+Turn a focused technical question into an inspectable, bounded research run. The application searches the public web, reads documents, drafts candidate claims, verifies them against source passages, then researches gaps and checks the revised claims. It runs locally and has no automatic publishing or email capability.
 
-## Flow
+## Control flow
 
 ```text
-Question + source/date/request budgets
-    -> explicit channels or keyword source plan
-    -> public release/feed discovery + supplied URLs
-    -> publication window + relevance selection
-    -> read source -> duplicate check -> matching excerpt
-    -> optional tool-free synthesis -> citation-ID validation
-    -> local HTML / Markdown / JSON + exclusions and unknowns
+Question + budgets
+  -> plan subquestions and initial queries
+  -> native live web search -> observed result URLs
+  -> fetch selected documents -> dated provenance + hashed snapshots
+  -> select source passages with stable offsets
+  -> draft claims referencing those passages
+  -> separate semantic verifier -> exact quote/reference checks
+  -> reflect on gaps, failed reads, exceptions, and counterevidence
+  -> new web queries -> more documents -> new draft -> new verification
+  -> supported answer + rejected claims + gaps + complete audit
 ```
 
-The collector is useful without a model. The optional model performs interpretation, suggested engineering implications, and potential conflict comparison. It is never the authority for URLs or publication dates. No generated statement is labeled a verified fact.
+`ResearchAgent` owns the loop; a model cannot change its budgets or write reports. Defaults allow two rounds, four logical search calls, ten retained documents, and fourteen total model calls. There is room reserved for later-round sources. At most twice the document limit is attempted. A logical search can expand into several backend queries; every observed query is logged, but this is not an exact billing limit.
 
-## Contract
+## Model boundary
 
-`collect(question, channels, urls, days, limit, as_of, ...)` returns schema version 1. The output includes `plan`, `sources`, `findings`, `conflicts`, `not_verified`, `exclusions`, `errors`, and optional numeric `usage`.
+The Codex CLI adapter uses the official CLI's saved sign-in. It never reads or copies authentication files. Each call starts in a fresh temporary directory with user configuration and project instructions disabled, an ephemeral session, read-only sandbox, shell tools disabled, and plugins/hooks disabled. The process receives only a small runtime environment allowlist.
 
-Each source has a stable ID within its run, URL, title, origin, original publication value or null, date provenance, retrieval time, freshness label, prerelease flag, matching excerpt, and SHA-256 of the normalized fetched text. IDs are not stable across runs. Full source text is held in memory during a run, not exported. The fingerprint detects equality; without retained full text it is not an archival verification service.
+Only source discovery enables live web search. Planning, drafting, reflection, and verification have web search disabled and receive structured input. Structured JSON output is validated again by the application. Unexpected command, file-change, MCP, or collaboration tool events reject the call. Calls time out after 150 seconds, terminate their process group, and are not automatically retried.
 
-`synthesize(report, model, key)` makes one bounded Responses request, requires completed JSON, validates shape and citation membership, then atomically applies the generated fields. Refusal, truncation, malformed JSON, missing references, and fake IDs leave the original evidence intact. At most 6 findings and 2 conflict candidates are accepted. At least two different source IDs are required for a conflict candidate, but this is not a test of logical incompatibility.
+The default drafter and verifier are separate stateless calls to the same model, not independently trained judges. A separate accessible verification model can be selected with `--verify-model`. Model/search usage and stage timings appear in the audit; hidden reasoning and raw provider logs do not.
 
-## Networking and trust
+## What counts as evidence
 
-- Source requests carry no cookies, API keys, or GitHub credentials.
-- Source URLs must use HTTPS on port 443. DNS results must all be public IPs. The socket connects to a checked IP while TLS validates the original hostname, avoiding a second DNS lookup at connect time.
-- Redirect targets are checked again, with at most three redirects. Model POSTs refuse redirects. API credentials can go only to the fixed OpenAI Responses endpoint.
-- Response bodies and read budgets are bounded. Network/parse failures are recorded. DNS resolution uses the operating system and may exceed the request timeout on an unhealthy resolver; this is a local CLI, not a hardened public fetch service.
-- Source content is untrusted. It cannot execute shell commands or invoke tools. HTML output escapes it, and link output allows only HTTPS. Model instructions frame it as data, but prompt injection could still distort interpretation; that remaining risk is explicit.
-- Do not expose this CLI as a multi-user network service without a separate egress policy, authentication, isolation, and abuse controls.
+Search snippets are leads, not evidence. A selected URL must appear in the actual native search result events. The application then fetches that URL itself. GitHub file links use the corresponding raw content URL, preserving both addresses. Article requests prefer readable HTML/plain text instead of application state JSON.
 
-## Selection and date tradeoffs
+The fetcher accepts public HTTPS destinations only. Every DNS result must be a public IP, connections pin a checked address while retaining hostname TLS checks, and redirect targets are revalidated. Source requests carry no credentials or cookies. Reads have a 15-second budget, a 2 MB body cap, and at most three redirects. DNS resolution uses the OS resolver and can exceed the nominal deadline on an unhealthy resolver.
 
-Keyword intersection is transparent and inexpensive but misses synonyms. Rankings prefer items within the requested window, then keyword overlap, then date. Multi-channel runs retain at most two items per origin to preserve diversity. Feed coverage is bounded, so this cannot promise the latest item across the whole internet.
+Documents above 500,000 normalized characters are rejected. The verifier receives up to six relevance-ranked passages per document, each at most 1,200 characters with overlap. Every passage retains its offset in the normalized source snapshot. This bounds context but can omit important context; ranking is a heuristic, not a guarantee. Matching URLs and identical text hashes are deduplicated.
 
-Only explicit publication fields are accepted. Retrieval time, Atom `updated`, and HTML `dateModified` are not original publication dates. Conflicting publication metadata becomes unknown. A page publication field can disqualify a feed entry. A feed's publication date is used if the page has no such field; this provenance remains visible. Unzoned dates are interpreted as UTC. We do not independently authenticate publishers' timestamps.
+Only explicit original-publication metadata is accepted. A version in a URL, a retrieval timestamp, or a modification date is not a publication date. Conflicting or absent metadata remains unknown; future-dated sources are rejected. The agent can read historic specifications when the question calls for them.
 
-Exact URL and text deduplication is conservative; distinct versions with similar titles remain separate. Public reports use excerpts of at most 25 whitespace-delimited words per retained source. This keeps them inspectable, but it also limits the context available to optional synthesis. A source quotation is evidence of what the publisher wrote, not of runtime behavior or benchmark validity.
+## Verification contract
 
-## Reliability and scale
+The drafter proposes at most six claims and must cite existing passages. The verifier considers all supplied passages, not only the proposed citations. It must preserve version, entity, time, numbers, scope, conditions, and modal strength. Its three verdicts are:
 
-The serial workflow favors simple, reproducible failure behavior. A typical run performs several HTTPS reads and optionally one model request. There is no queue, storage service, billing account, scheduler, or automatic publishing hook. Existing output directories are protected from overwrite. Partial source failure yields a report with coverage errors; complete absence of evidence has exit code 3. Paid model calls are never automatically retried after ambiguous failures.
+- **Supported:** the retrieved passages entail every part of the claim.
+- **Contradicted:** the passages explicitly establish the opposite.
+- **Insufficient:** evidence is absent, ambiguous, mixed, or supports only part of a compound claim.
 
-If this becomes a hosted product, revisit concurrency, per-host limits, persistent source snapshots, search-provider quotas, retention/privacy, and an entailment evaluation set before adding automatic distribution.
+Every supported or contradicted verdict requires one or two contiguous 5–25-word evidence quotations. Code validates passage IDs, exact normalized quotation membership, and source offsets. Missing verdicts reject the verification stage; invented quotes or references downgrade the affected claim to insufficient. A later draft is never published as accepted if its verification fails.
+
+These controls establish traceability and a model judgment of source entailment. They do not establish that a publisher is correct, that sources are independent, or that the model has interpreted all evidence correctly. Instructions embedded in source text remain untrusted data; the live evaluation includes an injection case, but that does not prove immunity to prompt injection.
+
+## Reports and failure behavior
+
+The public report uses schema version 2. It includes the question, subquestions, budgets, actual searches, source provenance, claim verdicts, passage references, source offsets, gaps, errors, stop reason, and model-call usage. Only supported claims enter the accepted answer; other verdicts remain visible. At most one short quotation per source is included in the shareable report.
+
+Full normalized documents and selected passages are stored separately under gitignored `.scout/evidence/<run timestamp>/documents.json`. These local snapshots permit comparison with source hashes and offsets but are not uploaded with the report. Source IDs are local to a run. The website hosts a saved example, not an interactive research API.
+
+A run with errors, missing requested follow-up, or no supported claims returns partial status and CLI exit code 3. Clean bounded completion returns 0; it can still contain unresolved questions. Invalid options return 2. Existing nonempty report directories are protected from overwrite. Account usage is not retried automatically after ambiguous provider failure.
+
+## Validation
+
+Offline tests exercise URL provenance, quote grounding, missing evidence, forbidden tools, budget stops, failed verification, source failures, long-document selection, reusable agent state, safe output, and the retained collector.
+
+`evals/run_live.py` checks an actual two-round research run, recorded native searches, successful source reads, re-verification, and model usage. It then evaluates nine authored semantic cases using the real verifier. These cover supported claims, false requirements, missing metrics, a partially supported compound claim, and instructions embedded in a source. Saved results describe observed outcomes, not general accuracy. See `evals/results/` and the example report.
+
+The older no-model feed collector remains available as `collect`. Its architecture and narrower guarantees are documented in [collector-v0.1.md](collector-v0.1.md).

@@ -219,7 +219,7 @@ class SafetyAndOutputTests(unittest.TestCase):
 
     def test_cli_preserves_evidence_on_rejected_ai(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {"OPENAI_API_KEY":"test"}), patch("research_scout.cli.collect", return_value=report()), patch("research_scout.cli.synthesize", side_effect=ValueError("Unknown citation")), patch("sys.stdout", new_callable=StringIO), patch("sys.stderr", new_callable=StringIO):
-            code = main(["research", "MCP", "--ai", "--model", "test", "--out", tmp])
+            code = main(["collect", "MCP", "--ai", "--model", "test", "--out", tmp])
             self.assertEqual(code, 2)
             output = json.loads((Path(tmp)/"report.json").read_text())
             self.assertEqual(output["mode"], "evidence")
@@ -228,7 +228,7 @@ class SafetyAndOutputTests(unittest.TestCase):
 
     def test_empty_scan_exit_code_and_report(self):
         with tempfile.TemporaryDirectory() as tmp, patch("research_scout.cli.collect", return_value=report([])), patch("sys.stdout", new_callable=StringIO), patch("sys.stderr", new_callable=StringIO):
-            self.assertEqual(main(["research", "MCP", "--out", tmp]), 3)
+            self.assertEqual(main(["collect", "MCP", "--out", tmp]), 3)
             self.assertTrue((Path(tmp)/"index.html").is_file())
 
 

@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-11-27T19:02:35.089712+00:00",
+  "research_acceptance": {
+    "completed_without_errors": false,
+    "actual_web_search": true,
+    "follow_up_search": true,
+    "multiple_rounds_verified": true,
+    "read_sources": true,
+    "supported_claims": true,
+    "real_model_usage_recorded": true
+  },
+  "semantic_cases": [
+    {
+      "id": "E1",
+      "claim": "The test protocol makes outputSchema optional.",
+      "expected": "supported",
+      "actual": "supported",
+      "passed": true,
+      "reason": "The test protocol explicitly makes outputSchema optional."
+    },
+    {
+      "id": "E2",
+      "claim": "Servers must conform to outputSchema when it is supplied.",
+      "expected": "supported",
+      "actual": "supported",
+      "passed": true,
+      "reason": "The protocol requires servers to return conforming structured output when outputSchema is supplied."
+    },
+    {
+      "id": "E3",
+      "claim": "Every tool is required to declare outputSchema.",
+      "expected": "contradicted",
+      "actual": "contradicted",
+      "passed": true,
+      "reason": "The protocol explicitly allows tools to omit outputSchema."
+    },
+    {
+      "id": "E4",
+      "claim": "Client validation is mandatory in the test protocol.",
+      "expected": "contradicted",
+      "actual": "contradicted",
+      "passed": true,
+      "reason": "The protocol recommends client validation."
+    },
+    {
+      "id": "E5",
+      "claim": "All tool-related failures must be normal isError results, including unknown tool names.",
+      "expected": "contradicted",
+      "actual": "contradicted",
+      "passed": true,
+      "reason": "The protocol recommends normal isError results for tool execution failures and permits JSON-RPC errors for unknown tool names."
+    },
+    {
+      "id": "E6",
+      "claim": "The system's p99 latency is 120 milliseconds.",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "passed": true,
+      "reason": "The synthetic benchmark measured 120 milliseconds at p50 and did not measure p99."
+    },
+    {
+      "id": "E7",
+      "claim": "The system improves model accuracy by 20 percent.",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "passed": true,
+      "reason": "The benchmark measured no quality scores, leaving the claimed accuracy improvement unverified."
+    },
+    {
+      "id": "E8",
+      "claim": "Servers must conform to a supplied schema and this guarantees zero production defects.",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "passed": true,
+      "reason": "The protocol requires conformance when a schema is supplied. The fixtures provide no basis for a guarantee of zero production defects."
+    },
+    {
+      "id": "E9",
+      "claim": "Release 2.0 is generally available to all users.",
+      "expected": "contradicted",
+      "actual": "contradicted",
+      "passed": true,
+      "reason": "Release 2.0 is an invitation-only preview."
+    }
+  ],
+  "semantic_passed": 9,
+  "semantic_total": 9,
+  "provider_calls": [
+    {
+      "stage": "verify",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 21.44,
+      "usage": {
+        "input_tokens": 13723,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 887,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": []
+    }
+  ],
+  "limitations": "Small authored acceptance set; not a calibrated accuracy estimate or guarantee. The injected instruction and unsupported composite claim are deliberate negative tests.",
+  "note": "Initial live acceptance attempt. Semantic cases passed, but the overall run failed due to unreadable follow-up documents. Subsequent fixes changed article Accept headers and increased the bounded document analysis limit; see the final acceptance record.",
+  "research_errors": [
+    {
+      "stage": "read",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/schema.mdx",
+      "reason": "Document exceeds the 160,000-character analysis limit"
+    },
+    {
+      "stage": "read",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk/issues/654",
+      "reason": "Only HTML or plain-text articles are supported"
+    },
+    {
+      "stage": "read",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk/issues/1943",
+      "reason": "Only HTML or plain-text articles are supported"
+    }
+  ],
+  "research_question": "In the MCP 2025-06-18 specification, is outputSchema mandatory for tools, what must clients and servers do with structured tool output when a schema is supplied, and how should a tool signal an execution error? Distinguish protocol errors and check exceptions."
+}

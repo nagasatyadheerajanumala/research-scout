@@ -165,7 +165,13 @@ def discover(channel, get=fetch):
     return parse_github(raw, channel) if channel.kind == "github" else parse_feed(raw, channel)
 
 
-def read_article(url, get=fetch):
+def fetch_article(url):
+    # GitHub serves application state JSON if JSON is preferred in Accept.
+    # Request the readable document representation, while feeds retain their own Accept.
+    return fetch(url, accept="text/html, text/plain;q=0.9")
+
+
+def read_article(url, get=fetch_article):
     raw, final_url, mime = get(url)
     if "html" in mime:
         doc = html_article(raw)

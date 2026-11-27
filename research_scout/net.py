@@ -47,7 +47,7 @@ class PinnedHTTPS(http.client.HTTPSConnection):
             raise
 
 
-def fetch(url, *, timeout=15, max_bytes=MAX_BYTES, payload=None, api_key=None):
+def fetch(url, *, timeout=15, max_bytes=MAX_BYTES, payload=None, api_key=None, accept=None):
     """GET public data, or POST only to the fixed OpenAI endpoint. Never retry POSTs."""
     if payload is not None and (url != "https://api.openai.com/v1/responses" or not api_key):
         raise FetchError("Model requests require the fixed OpenAI endpoint and an API key")
@@ -58,8 +58,8 @@ def fetch(url, *, timeout=15, max_bytes=MAX_BYTES, payload=None, api_key=None):
         if remaining <= 0:
             raise FetchError("Request time budget exceeded")
         conn = PinnedHTTPS(parts.hostname, addresses[0], remaining)
-        headers = {"User-Agent": "ResearchScout/0.1 (read-only research)",
-                   "Accept": "application/json, application/atom+xml, application/rss+xml, text/html, text/plain",
+        headers = {"User-Agent": "ResearchScout/0.2 (read-only research)",
+                   "Accept": accept or "application/json, application/atom+xml, application/rss+xml, text/html, text/plain",
                    "Accept-Encoding": "identity"}
         body = None
         if payload is not None:

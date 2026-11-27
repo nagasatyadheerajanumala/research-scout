@@ -1,0 +1,547 @@
+{
+  "schema_version": 2,
+  "agent_version": "0.2.0",
+  "mode": "research-agent",
+  "question": "In the MCP 2025-06-18 specification, is outputSchema mandatory for tools, what must clients and servers do with structured tool output when a schema is supplied, and how should a tool signal an execution error? Distinguish protocol errors and check exceptions.",
+  "generated_at": "2026-11-27T19:02:43.203148+00:00",
+  "budget": {
+    "rounds": 2,
+    "searches": 4,
+    "sources": 10,
+    "model_calls": 14
+  },
+  "subquestions": [
+    "In the MCP 2025-06-18 specification, is `outputSchema` required in a tool definition?",
+    "When a tool supplies an `outputSchema`, what must the server do with `structuredContent`, what validation is expected of the client, and what does the spec recommend for backwards compatibility?",
+    "How does the MCP 2025-06-18 specification distinguish tool execution errors reported with `isError` from JSON-RPC protocol errors, and what exceptions or boundary cases does it document?"
+  ],
+  "searches": [
+    {
+      "query": "site:modelcontextprotocol.io/specification/2025-06-18/server/tools outputSchema structuredContent MUST SHOULD backwards compatibility",
+      "native_queries": [
+        "site:modelcontextprotocol.io/specification/2025-06-18/server/tools outputSchema structuredContent MUST SHOULD backwards compatibility",
+        "MCP \"2025-06-18\" \"Tools\" \"For backwards compatibility\" structuredContent modelcontextprotocol specification",
+        "MCP 2025-06-18 specification tools structured content changelog modelcontextprotocol.io"
+      ],
+      "results_observed": 29,
+      "selected_urls": [
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/server/tools.mdx",
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-06-18/schema.ts"
+      ],
+      "rejected_unobserved_urls": [],
+      "round": 1
+    },
+    {
+      "query": "site:modelcontextprotocol.io/specification/2025-06-18/server/tools isError tool execution error protocol error exceptions",
+      "native_queries": [
+        "site:modelcontextprotocol.io/specification/2025-06-18/server/tools isError tool execution error protocol error exceptions",
+        "MCP specification 2025-06-18 Tools Error Handling site:modelcontextprotocol.io/specification/2025-06-18",
+        "site:github.com/modelcontextprotocol/modelcontextprotocol \"2025-06-18\" \"Tool Execution Errors\""
+      ],
+      "results_observed": 21,
+      "selected_urls": [
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/server/tools.mdx"
+      ],
+      "rejected_unobserved_urls": [
+        "https://modelcontextprotocol.io/specification/2025-06-18/server/tools#error-handling"
+      ],
+      "round": 1
+    },
+    {
+      "query": "MCP 2025-06-18 schema.ts CallToolResult \"or any other\" \"support tool calls\" invalid arguments invalid input data",
+      "native_queries": [
+        "MCP 2025-06-18 schema.ts CallToolResult \"or any other\" \"support tool calls\" invalid arguments invalid input data",
+        "site:modelcontextprotocol.io 2025-06-18 tools CallToolResult invalid arguments invalid input data schema",
+        "MCP specification 2025-06-18 server tools \"Invalid arguments\" \"Invalid input data\" modelcontextprotocol"
+      ],
+      "results_observed": 25,
+      "selected_urls": [
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-06-18/schema.ts",
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/server/tools.mdx",
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1303",
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/schema.mdx"
+      ],
+      "rejected_unobserved_urls": [],
+      "round": 2
+    },
+    {
+      "query": "MCP 2025-06-18 CallToolResult isError true outputSchema structuredContent omitted error result schema validation specification clarification",
+      "native_queries": [
+        "MCP 2025-06-18 CallToolResult isError true outputSchema structuredContent omitted error result schema validation specification clarification",
+        "site:github.com/modelcontextprotocol isError outputSchema structuredContent error schema validation MCP",
+        "site:modelcontextprotocol.io/specification/2025-06-18/server/tools output schema isError",
+        "site:github.com/modelcontextprotocol \"outputSchema\" \"isError\" skip validation error structuredContent pull request"
+      ],
+      "results_observed": 25,
+      "selected_urls": [
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/server/tools.mdx",
+        "https://github.com/modelcontextprotocol/typescript-sdk/issues/654",
+        "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html",
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/2140"
+      ],
+      "rejected_unobserved_urls": [],
+      "round": 2
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/server/tools.mdx",
+      "retrieved_url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/specification/2025-06-18/server/tools.mdx",
+      "title": "modelcontextprotocol/docs/specification/2025-06-18/server/tools.mdx at main · modelcontextprotocol/modelcontextprotocol · GitHub",
+      "published": null,
+      "date_basis": "publication date unavailable",
+      "text_sha256": "3d35aa1b5dc8bc5d678d3c02431c8f81466fd86b022fbfb76f4c7523c2c289c3",
+      "excerpt": "`outputSchema`: Optional JSON Schema defining expected output structure",
+      "retrieved_at": "2026-11-27T19:02:43.203148+00:00",
+      "passage_count": 6
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-06-18/schema.ts",
+      "retrieved_url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/schema/2025-06-18/schema.ts",
+      "title": "modelcontextprotocol/schema/2025-06-18/schema.ts at main · modelcontextprotocol/modelcontextprotocol · GitHub",
+      "published": null,
+      "date_basis": "publication date unavailable",
+      "text_sha256": "5a012e245da3592f19d60e9e06a85df94fe66b1a98fca7a536e74b9729149cbd",
+      "excerpt": "However, any errors in _finding_ the tool, an error indicating that the * server does not support tool calls",
+      "retrieved_at": "2026-11-27T19:02:43.203148+00:00",
+      "passage_count": 6
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1303",
+      "retrieved_url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1303",
+      "title": "SEP-1303: Input Validation Errors as Tool Execution Errors · Issue #1303 · modelcontextprotocol/modelcontextprotocol · GitHub",
+      "published": "2025-08-05T09:51:44+00:00",
+      "date_basis": "JSON-LD datePublished",
+      "text_sha256": "2d3e980c63dc79b370b13c18f645041440fb2a457345cb2acba7adf4fbce760a",
+      "excerpt": "",
+      "retrieved_at": "2026-11-27T19:02:43.203148+00:00",
+      "passage_count": 6
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/schema.mdx",
+      "retrieved_url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/specification/2025-06-18/schema.mdx",
+      "title": "modelcontextprotocol/docs/specification/2025-06-18/schema.mdx at main · modelcontextprotocol/modelcontextprotocol · GitHub",
+      "published": null,
+      "date_basis": "publication date unavailable",
+      "text_sha256": "f65bd5a2edc98cb9871a8441979937f492c3c07e514dec780e68496a3f6e8f13",
+      "excerpt": "",
+      "retrieved_at": "2026-11-27T19:02:43.203148+00:00",
+      "passage_count": 6
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk/issues/654",
+      "retrieved_url": "https://github.com/modelcontextprotocol/typescript-sdk/issues/654",
+      "title": "Missing or wrong structuredContent blocks tools from reporting error · Issue #654 · modelcontextprotocol/typescript-sdk · GitHub",
+      "published": "2025-06-18T13:24:01+00:00",
+      "date_basis": "JSON-LD datePublished",
+      "text_sha256": "131cac52108e2c301f447c2636e51defa8509ebbf553b9b8a33fda15f5dd661b",
+      "excerpt": "",
+      "retrieved_at": "2026-11-27T19:02:43.203148+00:00",
+      "passage_count": 4
+    },
+    {
+      "id": "S6",
+      "url": "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html",
+      "retrieved_url": "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html",
+      "title": "server/mcp | MCP TypeScript SDK",
+      "published": null,
+      "date_basis": "publication date unavailable",
+      "text_sha256": "fac9ff3066784425b3b7e648062622f0f5de50bc9ce6ced1aca51fed2c622bc0",
+      "excerpt": "A tool error result. Exempt from outputSchema validation, so structuredContent is unconstrained. Type Declaration ​isError ​ isError: true",
+      "retrieved_at": "2026-11-27T19:02:43.203148+00:00",
+      "passage_count": 6
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/2140",
+      "retrieved_url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/2140",
+      "title": "SEP-2140: Standardize `tools/call` Failure Reporting (Tool Resolution + Output Validation) · Issue #2140 · modelcontextprotocol/modelcontextprotocol · GitHub",
+      "published": "2026-01-23T09:47:41+00:00",
+      "date_basis": "JSON-LD datePublished",
+      "text_sha256": "0f4731b38abacc6726ce62ef457d31909f139d5f1d03e607c6856a45a05c953d",
+      "excerpt": "",
+      "retrieved_at": "2026-11-27T19:02:43.203148+00:00",
+      "passage_count": 6
+    }
+  ],
+  "claims": [
+    {
+      "id": "R2C1",
+      "claim": "In MCP 2025-06-18, `outputSchema` is optional in a tool definition.",
+      "verdict": "supported",
+      "reason": "The 2025-06-18 tool definition explicitly marks `outputSchema` as optional.",
+      "evidence": [
+        {
+          "source_id": "S1",
+          "passage_id": "S1:P4",
+          "source_offset": 3639
+        }
+      ]
+    },
+    {
+      "id": "R2C2",
+      "claim": "When a tool provides an `outputSchema`, the server MUST provide a conforming JSON object in the result’s `structuredContent` field, and the client SHOULD validate it against that schema.",
+      "verdict": "supported",
+      "reason": "The specification places structured results in `structuredContent` as JSON objects and requires server conformance when a schema is supplied. Client validation is a SHOULD.",
+      "evidence": [
+        {
+          "source_id": "S1",
+          "passage_id": "S1:P7",
+          "source_offset": 6449
+        },
+        {
+          "source_id": "S1",
+          "passage_id": "S1:P7",
+          "source_offset": 6960
+        }
+      ]
+    },
+    {
+      "id": "R2C3",
+      "claim": "For backwards compatibility, a tool that returns structured content SHOULD also return the serialized JSON in a `TextContent` block.",
+      "verdict": "supported",
+      "reason": "The specification explicitly gives this SHOULD recommendation for backwards compatibility.",
+      "evidence": [
+        {
+          "source_id": "S1",
+          "passage_id": "S1:P7",
+          "source_offset": 6547
+        }
+      ]
+    },
+    {
+      "id": "R2C4",
+      "claim": "Errors originating from the tool SHOULD be reported inside the tool result with `isError` set to `true`. Examples include API failures, invalid input data, and business logic errors. An omitted `isError` is treated as `false`.",
+      "verdict": "insufficient",
+      "reason": "Evidence validation failed: the verifier's quote or passage reference did not match the fetched source.",
+      "evidence": []
+    },
+    {
+      "id": "R2C5",
+      "claim": "The 2025-06-18 tools section lists unknown tools, invalid arguments, and server errors as standard JSON-RPC protocol errors. The schema commentary also identifies failure to find a tool and lack of server support for tool calls as exceptions to the tool-result guidance.",
+      "verdict": "supported",
+      "reason": "The versioned tools section lists all three protocol-error examples. The schema commentary expressly singles out tool lookup failures and servers that lack tool-call support as exceptions.",
+      "evidence": [
+        {
+          "source_id": "S1",
+          "passage_id": "S1:P9",
+          "source_offset": 8517
+        },
+        {
+          "source_id": "S2",
+          "passage_id": "S2:P20",
+          "source_offset": 20469
+        }
+      ]
+    },
+    {
+      "id": "R2C6",
+      "claim": "The TypeScript SDK v2 documents an exemption from `outputSchema` validation for tool results with `isError` set to `true`.",
+      "verdict": "supported",
+      "reason": "The TypeScript SDK v2 server API defines `ToolErrorResult` with `isError: true` and explicitly exempts it from `outputSchema` validation.",
+      "evidence": [
+        {
+          "source_id": "S6",
+          "passage_id": "S6:P28",
+          "source_offset": 27724
+        }
+      ]
+    }
+  ],
+  "not_verified": [
+    "The supplied 2025-06-18 specification excerpts do not explicitly say whether `isError: true` exempts a result from `outputSchema` validation.",
+    "The excerpts do not fully define the boundary between protocol-level invalid arguments and tool-level invalid input data, or specify how to classify a disabled tool or missing or nonconforming `structuredContent`.",
+    "Supported means a separate model judged the claim entailed by retrieved passages and its evidence quotes matched. It is not independent real-world proof.",
+    "Search coverage is bounded. Sources can be wrong or stale, and the verifier can make mistakes.",
+    "Publication dates come from source metadata; an unknown date stays unknown. No date is inferred from a URL."
+  ],
+  "errors": [],
+  "trace": [
+    {
+      "stage": "plan",
+      "message": "Planning focused searches"
+    },
+    {
+      "stage": "round",
+      "number": 1,
+      "queries": [
+        "site:modelcontextprotocol.io/specification/2025-06-18/server/tools outputSchema structuredContent MUST SHOULD backwards compatibility",
+        "site:modelcontextprotocol.io/specification/2025-06-18/server/tools isError tool execution error protocol error exceptions"
+      ]
+    },
+    {
+      "stage": "search",
+      "round": 1,
+      "query": "site:modelcontextprotocol.io/specification/2025-06-18/server/tools outputSchema structuredContent MUST SHOULD backwards compatibility"
+    },
+    {
+      "stage": "read",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/server/tools.mdx"
+    },
+    {
+      "stage": "read",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-06-18/schema.ts"
+    },
+    {
+      "stage": "search",
+      "round": 1,
+      "query": "site:modelcontextprotocol.io/specification/2025-06-18/server/tools isError tool execution error protocol error exceptions"
+    },
+    {
+      "stage": "draft",
+      "sources": 2
+    },
+    {
+      "stage": "verify",
+      "claims": 6,
+      "round": 1
+    },
+    {
+      "stage": "verdicts",
+      "round": 1,
+      "supported": 6,
+      "rejected": 0
+    },
+    {
+      "stage": "reflect",
+      "message": "Identifying gaps and counterevidence to research"
+    },
+    {
+      "stage": "follow_up",
+      "questions": [
+        "What is the complete CallToolResult exception wording after “or any other,” and how does it distinguish invalid JSON-RPC arguments from invalid input handled by the tool?",
+        "Does MCP 2025-06-18 explicitly permit an isError: true result to omit structuredContent when the tool declares outputSchema, or does it leave that case unspecified?"
+      ],
+      "queries": [
+        "MCP 2025-06-18 schema.ts CallToolResult \"or any other\" \"support tool calls\" invalid arguments invalid input data",
+        "MCP 2025-06-18 CallToolResult isError true outputSchema structuredContent omitted error result schema validation specification clarification"
+      ]
+    },
+    {
+      "stage": "round",
+      "number": 2,
+      "queries": [
+        "MCP 2025-06-18 schema.ts CallToolResult \"or any other\" \"support tool calls\" invalid arguments invalid input data",
+        "MCP 2025-06-18 CallToolResult isError true outputSchema structuredContent omitted error result schema validation specification clarification"
+      ]
+    },
+    {
+      "stage": "search",
+      "round": 2,
+      "query": "MCP 2025-06-18 schema.ts CallToolResult \"or any other\" \"support tool calls\" invalid arguments invalid input data"
+    },
+    {
+      "stage": "read",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1303"
+    },
+    {
+      "stage": "read",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/schema.mdx"
+    },
+    {
+      "stage": "search",
+      "round": 2,
+      "query": "MCP 2025-06-18 CallToolResult isError true outputSchema structuredContent omitted error result schema validation specification clarification"
+    },
+    {
+      "stage": "read",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk/issues/654"
+    },
+    {
+      "stage": "read",
+      "url": "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html"
+    },
+    {
+      "stage": "read",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/2140"
+    },
+    {
+      "stage": "draft",
+      "sources": 7
+    },
+    {
+      "stage": "verify",
+      "claims": 6,
+      "round": 2
+    },
+    {
+      "stage": "verdicts",
+      "round": 2,
+      "supported": 5,
+      "rejected": 1
+    },
+    {
+      "stage": "done",
+      "status": "complete",
+      "stop_reason": "round budget reached"
+    }
+  ],
+  "stop_reason": "round budget reached",
+  "model_calls": 10,
+  "provider_calls": [
+    {
+      "stage": "plan",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 6.86,
+      "usage": {
+        "input_tokens": 12751,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 186,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": []
+    },
+    {
+      "stage": "search",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 12.23,
+      "usage": {
+        "input_tokens": 62155,
+        "cached_input_tokens": 36608,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 230,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": [
+        "site:modelcontextprotocol.io/specification/2025-06-18/server/tools outputSchema structuredContent MUST SHOULD backwards compatibility",
+        "MCP \"2025-06-18\" \"Tools\" \"For backwards compatibility\" structuredContent modelcontextprotocol specification",
+        "MCP 2025-06-18 specification tools structured content changelog modelcontextprotocol.io"
+      ]
+    },
+    {
+      "stage": "search",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 12.03,
+      "usage": {
+        "input_tokens": 61407,
+        "cached_input_tokens": 36096,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 232,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": [
+        "site:modelcontextprotocol.io/specification/2025-06-18/server/tools isError tool execution error protocol error exceptions",
+        "MCP specification 2025-06-18 Tools Error Handling site:modelcontextprotocol.io/specification/2025-06-18",
+        "site:github.com/modelcontextprotocol/modelcontextprotocol \"2025-06-18\" \"Tool Execution Errors\""
+      ]
+    },
+    {
+      "stage": "draft",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 11.74,
+      "usage": {
+        "input_tokens": 16808,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 419,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": []
+    },
+    {
+      "stage": "verify",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 19.58,
+      "usage": {
+        "input_tokens": 17287,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 799,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": []
+    },
+    {
+      "stage": "reflect",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 6.73,
+      "usage": {
+        "input_tokens": 13958,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 169,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": []
+    },
+    {
+      "stage": "search",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 13.92,
+      "usage": {
+        "input_tokens": 54799,
+        "cached_input_tokens": 34304,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 313,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": [
+        "MCP 2025-06-18 schema.ts CallToolResult \"or any other\" \"support tool calls\" invalid arguments invalid input data",
+        "site:modelcontextprotocol.io 2025-06-18 tools CallToolResult invalid arguments invalid input data schema",
+        "MCP specification 2025-06-18 server tools \"Invalid arguments\" \"Invalid input data\" modelcontextprotocol"
+      ]
+    },
+    {
+      "stage": "search",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 14.36,
+      "usage": {
+        "input_tokens": 57910,
+        "cached_input_tokens": 34304,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 280,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": [
+        "MCP 2025-06-18 CallToolResult isError true outputSchema structuredContent omitted error result schema validation specification clarification",
+        "site:github.com/modelcontextprotocol isError outputSchema structuredContent error schema validation MCP",
+        "site:modelcontextprotocol.io/specification/2025-06-18/server/tools output schema isError",
+        "site:github.com/modelcontextprotocol \"outputSchema\" \"isError\" skip validation error structuredContent pull request"
+      ]
+    },
+    {
+      "stage": "draft",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 12.65,
+      "usage": {
+        "input_tokens": 25929,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 468,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": []
+    },
+    {
+      "stage": "verify",
+      "provider": "codex-cli",
+      "model": "CLI default",
+      "seconds": 19.09,
+      "usage": {
+        "input_tokens": 26445,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 800,
+        "reasoning_output_tokens": 0
+      },
+      "native_searches": []
+    }
+  ],
+  "source_read_attempts": 7,
+  "status": "complete"
+}
