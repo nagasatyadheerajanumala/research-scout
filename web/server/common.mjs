@@ -52,5 +52,5 @@ export const schemas = {
 export const MODEL = 'gpt-5.4-mini-2026-03-17';
 // USD * 1,000,000, at published standard prices checked 2026-11-27.
 // Reservations include conservative context/output bounds; ambiguous failures retain the reservation.
-export const RESERVE = {search:150000, model:50000};
+export const RESERVE = {search:250000, model:50000};
 export const MAX_OUTPUT_TOKENS = 4000;

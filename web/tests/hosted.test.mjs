@@ -91,7 +91,7 @@ test('public URL validation and redirect validation block private network target
   let calls=0;await assert.rejects(readSource({url:'https://example.com'},'S1','test',async()=>{calls++;return new Response(null,{status:302,headers:{location:'http://169.254.169.254'}});}));assert.equal(calls,1);
 });
 test('provider uses constrained tools and rejects invented search URLs',async()=>{
-  let body;const p=new OpenAIProvider('private-test-key',async(_,opts)=>{body=JSON.parse(opts.body);return Response.json({status:'completed',usage:{input_tokens:100,output_tokens:100},output:[{type:'web_search_call',action:{type:'search',query:'test',sources:[{url:'https://example.com/real'}]}},{type:'message',content:[{type:'output_text',text:JSON.stringify({selected_urls:['https://example.com/invented']})}]}]});});
+  let body;const p=new OpenAIProvider('private-test-key',async(_,opts)=>{body=JSON.parse(opts.body);return Response.json({status:'completed',usage:{input_tokens:100,output_tokens:100},output:[{type:'web_search_call',status:'completed',action:{type:'search',query:'test',sources:[{url:'https://example.com/real'}]}},{type:'message',content:[{type:'output_text',text:JSON.stringify({selected_urls:['https://example.com/invented']})}]}]});});
   await assert.rejects(p.complete('search','search',{query:'test'}),/matched/);assert.equal(body.max_tool_calls,1);assert.equal(body.store,false);assert.equal(body.tools.length,1);
 });
 test('cross-origin calls and malformed input are rejected',async()=>{

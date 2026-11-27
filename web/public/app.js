@@ -35,7 +35,7 @@ function render(data){
   renderClaims();$('gaps').replaceChildren(...r.gaps.map(g=>node('li',g)));$('gaps-panel').hidden=!r.gaps.length;
   $('errors').replaceChildren(...r.errors.map(e=>node('li',e.message+(e.url?' — '+new URL(e.url).hostname:''))));$('errors-panel').hidden=!r.errors.length;
   $('sources').replaceChildren(...r.sources.map(s=>{const d=node('div',undefined,'source');d.id='source-'+s.id;d.append(node('span',s.id,'source-id'),link(s.url,s.title),node('small',new URL(s.url).hostname),node('small',s.published?'Published '+new Date(s.published).toLocaleDateString():'Publication date unavailable'));return d;}));
-  $('search-trail').replaceChildren(...r.searches.map(s=>node('li',`Round ${s.round}: ${(s.executed_queries||[s.query]).join(' · ')}`)));
+  $('search-trail').replaceChildren(...r.searches.map(s=>node('li',`Round ${s.round}: ${s.executed_queries?.length?s.executed_queries.join(' · '):'Exact query not returned by provider. Requested: '+s.query}`)));
   $('report-limits').textContent=r.limitation;
 }
 function renderClaims(){
