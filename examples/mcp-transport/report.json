@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "agent_version": "0.1.0",
+  "question": "What changed in MCP transport and tool validation?",
+  "generated_at": "2026-11-27T18:09:56.016397+00:00",
+  "as_of": "2026-11-27T18:09:56.016125+00:00",
+  "mode": "evidence",
+  "plan": {
+    "channels": [
+      "mcp-python"
+    ],
+    "provided_urls": [],
+    "days": 90,
+    "max_sources": 3,
+    "include_undated": false,
+    "catch_up": false,
+    "max_feed_article_reads": 12,
+    "method": "Keyword matching across selected public release feeds and supplied URLs; not a search of the whole web."
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "MCP Python SDK · v2.2.0",
+      "url": "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.2.0",
+      "origin": "MCP Python SDK",
+      "published": "2026-09-07T15:53:57+00:00",
+      "date_basis": "GitHub release published_at",
+      "freshness": "in window",
+      "prerelease": false,
+      "excerpt": "The `follow_redirects` setting on an `httpx2.AsyncClient` you pass in is no longer used for MCP requests, so you don't need it for the trailing-slash redirect",
+      "excerpt_match": true,
+      "text_sha256": "97117a87bf1e5436f23bdefe991e41563f27f0b6bc312f5a13db5666ea3707a2",
+      "retrieved_at": "2026-11-27T18:09:56.016397+00:00"
+    },
+    {
+      "id": "S2",
+      "title": "MCP Python SDK · v2.3.0",
+      "url": "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.3.0",
+      "origin": "MCP Python SDK",
+      "published": "2026-10-02T22:02:27+00:00",
+      "date_basis": "GitHub release published_at",
+      "freshness": "in window",
+      "prerelease": false,
+      "excerpt": "Look the tool schema up by name for Mcp-Param-* validation instead of running tools/list by @maxisbey in https://github.com/modelcontextprotocol/python-sdk/pull/3630",
+      "excerpt_match": true,
+      "text_sha256": "7c9e585e9d762a304678430767d85c1a4e2f9247fb20560009c2ec84c6bb6b0f",
+      "retrieved_at": "2026-11-27T18:09:56.016397+00:00"
+    },
+    {
+      "id": "S3",
+      "title": "MCP Python SDK · v1.30.0",
+      "url": "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v1.30.0",
+      "origin": "MCP Python SDK",
+      "published": "2026-09-07T14:03:59+00:00",
+      "date_basis": "GitHub release published_at",
+      "freshness": "in window",
+      "prerelease": false,
+      "excerpt": "The `follow_redirects` setting on an `httpx.AsyncClient` you pass in is no longer used for MCP requests, so you don't need it for the trailing-slash redirect",
+      "excerpt_match": true,
+      "text_sha256": "7cd4599258b05ccc377b3d8afb8ad66876e5ce7c9caf97fc46f85feb10b092e3",
+      "retrieved_at": "2026-11-27T18:09:56.016397+00:00"
+    }
+  ],
+  "findings": [],
+  "conflicts": [],
+  "not_verified": [
+    "Source excerpts are publisher statements, not independent verification of their claims.",
+    "The scan is limited to the selected channels (up to 30 releases or 60 feed entries each) and supplied URLs. Missing coverage is not evidence that nothing changed.",
+    "Semantic duplicates, unannounced changes, compatibility, and performance have not been tested."
+  ],
+  "exclusions": {
+    "outside time window": 27
+  },
+  "errors": [],
+  "usage": null
+}
