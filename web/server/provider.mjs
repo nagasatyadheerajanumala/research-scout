@@ -1,4 +1,37 @@
-import {ScoutError, MODEL, MAX_OUTPUT_TOKENS, schemas, limitedBody, publicURL, texts} from './common.mjs';
+import {ScoutError, MODEL, MAX_OUTPUT_TOKENS, schemas, limitedBody, publicURL} from './common.mjs';
+
+// Generated URL strings are preferences, never provenance. Keep the original
+// provider-recorded URL for fetching even when the model rewrites its spelling.
+function urlKey(raw) {
+  const u=new URL(publicURL(raw));
+  for(const key of [...u.searchParams.keys()])if(/^utm_/i.test(key))u.searchParams.delete(key);
+  u.searchParams.sort();return u.href;
+}
+export function selectSearchSources(known,parts,selected,alreadyRead=[]) {
+  const candidates=new Map(known), counts={source_records:known.size,citation_records:0,matched:0,fallback:0};
+  for(const part of parts)for(const annotation of part.annotations||[]) {
+    if(annotation.type!=='url_citation')continue;
+    try {
+      const url=publicURL(annotation.url);
+      counts.citation_records++;
+      if(!candidates.has(url))candidates.set(url,{url,title:String(annotation.title||url).slice(0,300)});
+    }catch{}
+  }
+  const used=new Set(alreadyRead.map(raw=>{try{return urlKey(raw);}catch{return raw;}})), byKey=new Map();
+  for(const source of candidates.values())if(!byKey.has(urlKey(source.url)))byKey.set(urlKey(source.url),source);
+  const sources=[];
+  function add(source,kind) {
+    if(!source||sources.length>=3||used.has(urlKey(source.url)))return;
+    used.add(urlKey(source.url));sources.push(source);counts[kind]++;
+  }
+  for(const raw of Array.isArray(selected)?selected.slice(0,3):[]) {
+    try{add(byKey.get(urlKey(raw)),'matched');}catch{}
+  }
+  // An exact-string mismatch must not throw away a successful paid search.
+  // Backfill only from API source records/citation annotations, never prose.
+  for(const source of candidates.values())add(source,'fallback');
+  return {sources,selection:counts};
+}
 
 export class OpenAIProvider {
   constructor(key, request = fetch) { this.key = key; this.request = (...args) => request(...args); }
@@ -48,15 +81,19 @@ export class OpenAIProvider {
     const parts=output.filter(i=>i.type==='message').flatMap(i=>i.content || []);
     if (parts.some(p=>p.type==='refusal')) throw new ScoutError('The model declined this research request.',422,'refused');
     let result;
-    try { result=JSON.parse(parts.filter(p=>p.type==='output_text').map(p=>p.text).join('')); } catch { throw new ScoutError('The model returned invalid structured output.',502,'invalid_model_output'); }
+    try { result=JSON.parse(parts.filter(p=>p.type==='output_text').map(p=>p.text).join('')); }
+    catch { if(search)result={};else throw new ScoutError('The model returned invalid structured output.',502,'invalid_model_output'); }
     if (search) {
       if (searchCalls < 1 || searchCalls > 2 || completedTools > 2) {
         const error=new ScoutError('The search did not return a valid bounded search record.',502,'invalid_search');
         error.diagnostics={search_calls:searchCalls,completed_tools:completedTools,events:output.filter(i=>i.type==='web_search_call').map(i=>({action:String(i.action?.type||'missing').slice(0,50),status:String(i.status||'missing').slice(0,50)})),output_types:output.map(i=>String(i.type).slice(0,50))};
         throw error;
       }
-      result.sources=texts(result.selected_urls,'selected sources',3,2000).map(url=>{try{return known.get(publicURL(url));}catch{return null;}}).filter(Boolean);
-      if (!result.sources.length) throw new ScoutError('No selected URL could be matched to actual search results.',422,'no_sources');
+      result={...selectSearchSources(known,parts,result?.selected_urls,data.already_read)};
+      if (!result.sources.length && !result.selection.source_records && !result.selection.citation_records) {
+        const error=new ScoutError('The search provider returned no usable public source records. No links were invented or retried.',422,'no_sources');
+        error.diagnostics=result.selection;throw error;
+      }
       result.queries=queries.map(q=>String(q).slice(0,500));
     }
     const inputTokens=Number(usage.input_tokens), outputTokens=Number(usage.output_tokens);

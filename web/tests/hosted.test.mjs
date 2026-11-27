@@ -92,7 +92,9 @@ test('public URL validation and redirect validation block private network target
 });
 test('provider uses constrained tools and rejects invented search URLs',async()=>{
   let body;const p=new OpenAIProvider('private-test-key',async(_,opts)=>{body=JSON.parse(opts.body);return Response.json({status:'completed',usage:{input_tokens:100,output_tokens:100},output:[{type:'web_search_call',status:'completed',action:{type:'search',query:'test',sources:[{url:'https://example.com/real'}]}},{type:'message',content:[{type:'output_text',text:JSON.stringify({selected_urls:['https://example.com/invented']})}]}]});});
-  await assert.rejects(p.complete('search','search',{query:'test'}),/matched/);assert.equal(body.max_tool_calls,1);assert.equal(body.store,false);assert.equal(body.tools.length,1);
+  const result=await p.complete('search','search',{query:'test'});
+  assert.deepEqual(result.data.sources.map(s=>s.url),['https://example.com/real']);
+  assert.equal(result.data.selection.fallback,1);assert.equal(body.max_tool_calls,1);assert.equal(body.store,false);assert.equal(body.tools.length,1);
 });
 test('cross-origin calls and malformed input are rejected',async()=>{
   const {call}=setup();assert.equal((await call('/config','GET',null,{Origin:'https://evil.com'})).status,403);

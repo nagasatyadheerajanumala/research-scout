@@ -28,7 +28,7 @@ function render(data){
   for(const id of ['plan','search','verify','followup','report'])$('step-'+id).classList.toggle('active',id===active);
   $('report-section').hidden=running||(!r.claims.length&&!r.sources.length&&!r.errors.length);
   if(running)return;
-  $('report-heading').textContent=r.question;$('report-label').textContent=done?'Completed investigation':'Partial report';
+  $('report-heading').textContent=r.question;$('report-label').textContent=done?'Completed investigation':r.sources.length||r.claims.length?'Partial report':'No findings yet';
   $('report-meta').textContent=`${new Date(r.created_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · Access expires ${new Date(data.expires_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}`;
   $('stats').replaceChildren();
   for(const [value,label] of [[r.sources.length,'sources read'],[r.claims.filter(c=>c.verdict==='supported').length,'claims supported'],[r.searches.length,'search rounds']]){const d=node('div',undefined,'stat');d.append(node('strong',value),node('span',label));$('stats').append(d);}

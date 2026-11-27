@@ -60,7 +60,7 @@ export async function advance(s,complete,fetchSource=readSource) {
   } else if(stage==='search') {
     const seen=new Set(s.sources.map(x=>x.url));
     s.queue=(out.sources || []).filter(x=>{if(seen.has(x.url))return false;seen.add(x.url);return true;}).slice(0,3);
-    s.searches.push({round:s.round,query:s.query,executed_queries:out.queries,selected:s.queue.map(x=>x.url)});s.stage='read';
+    s.searches.push({round:s.round,query:s.query,executed_queries:out.queries,selected:s.queue.map(x=>x.url),selection:out.selection});s.stage='read';
   } else if(stage==='draft') {
     if(!Array.isArray(out.claims) || out.claims.length>5) throw new ScoutError('The draft exceeded its claim limit.',502,'invalid_draft');
     const ids=new Set(s.sources.flatMap(x=>x.passages.map(p=>p.id)));
