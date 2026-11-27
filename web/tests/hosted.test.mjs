@@ -98,3 +98,8 @@ test('cross-origin calls and malformed input are rejected',async()=>{
   const {call}=setup();assert.equal((await call('/config','GET',null,{Origin:'https://evil.com'})).status,403);
   assert.equal((await call('/jobs','POST',{id:crypto.randomUUID(),question:'short'})).status,400);
 });
+test('provider invokes the platform fetch without binding its own instance',async()=>{
+  let receiver;
+  const request=async function(){receiver=this;return Response.json({status:'completed',usage:{input_tokens:100,output_tokens:100},output:[{type:'message',content:[{type:'output_text',text:'{"subquestions":[],"query":"test"}'}]}]});};
+  const p=new OpenAIProvider('fixture',request);await p.complete('plan','plan',{question:'test'});assert.equal(receiver,undefined);
+});

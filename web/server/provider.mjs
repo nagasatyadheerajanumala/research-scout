@@ -1,7 +1,7 @@
 import {ScoutError, MODEL, MAX_OUTPUT_TOKENS, schemas, limitedBody, publicURL, texts} from './common.mjs';
 
 export class OpenAIProvider {
-  constructor(key, request = fetch) { this.key = key; this.request = request; }
+  constructor(key, request = fetch) { this.key = key; this.request = (...args) => request(...args); }
   async complete(stage, instructions, data) {
     const input = JSON.stringify(data);
     if (new TextEncoder().encode(input + instructions + JSON.stringify(schemas[stage])).length > 26000) throw new ScoutError('The evidence packet exceeds this demo’s context limit.', 422, 'context_limit');

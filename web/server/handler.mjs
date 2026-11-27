@@ -55,7 +55,9 @@ export function makeHandler({provider,sourceReader,clock}={}) {
           const reserved=stage==='search'?RESERVE.search:RESERVE.model,id=`${row.id}:${row.version}`;
           await store.reserve(id,reserved,cap);
           const result=await (provider||new OpenAIProvider(env.OPENAI_API_KEY)).complete(stage,instructions,data);
-          await store.settle(id,result.cost,reserved);
+          // Search content may be accounted separately by the provider. Keep its
+          // full bounded allowance rather than refunding based on token usage alone.
+          await store.settle(id,stage==='search'?Math.max(result.cost,reserved):result.cost,reserved);
           return result;
         },sourceReader);
         await store.finish(row,lease,state,state.stage==='done'?'complete':'running');
