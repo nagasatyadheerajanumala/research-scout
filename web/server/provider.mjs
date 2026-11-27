@@ -12,7 +12,9 @@ export class OpenAIProvider {
     if (search) Object.assign(body,{tools:[{type:'web_search',search_context_size:'low',external_web_access:true}],tool_choice:'required',max_tool_calls:1,include:['web_search_call.action.sources']});
     let response;
     try {
-      response = await this.request('https://api.openai.com/v1/responses', {method:'POST',redirect:'error',
+      // Workers supports manual/follow, but not the browser's "error" mode.
+      // Manual never forwards the Authorization header to a redirect target.
+      response = await this.request('https://api.openai.com/v1/responses', {method:'POST',redirect:'manual',
         headers:{Authorization:`Bearer ${this.key}`,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(85000)});
     } catch { throw new ScoutError('The model request was interrupted. It was not retried automatically.',502,'provider_interrupted'); }
     if (!response.ok) {

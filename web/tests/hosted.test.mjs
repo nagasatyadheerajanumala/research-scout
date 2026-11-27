@@ -103,3 +103,7 @@ test('provider invokes the platform fetch without binding its own instance',asyn
   const request=async function(){receiver=this;return Response.json({status:'completed',usage:{input_tokens:100,output_tokens:100},output:[{type:'message',content:[{type:'output_text',text:'{"subquestions":[],"query":"test"}'}]}]});};
   const p=new OpenAIProvider('fixture',request);await p.complete('plan','plan',{question:'test'});assert.equal(receiver,undefined);
 });
+test('provider uses Workers-compatible manual redirects without forwarding credentials',async()=>{
+  let calls=0;const p=new OpenAIProvider('fixture-key',async(url,opts)=>{calls++;assert.equal(url,'https://api.openai.com/v1/responses');assert.equal(opts.redirect,'manual');return new Response(null,{status:302,headers:{location:'https://other.example.com/'}});});
+  await assert.rejects(p.complete('plan','plan',{question:'test'}),/could not complete/);assert.equal(calls,1);
+});
