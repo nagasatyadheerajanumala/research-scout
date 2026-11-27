@@ -40,14 +40,14 @@ export async function limitedBody(response, max = 1_000_000) {
   } finally { reader.releaseLock(); }
 }
 export const objectSchema = properties => ({type:'object', properties, required:Object.keys(properties), additionalProperties:false});
-const string = {type:'string'};
-const array = items => ({type:'array',items});
+const string = {type:'string',maxLength:600};
+const array = (items,maxItems=5) => ({type:'array',items,maxItems});
 export const schemas = {
-  plan: objectSchema({subquestions:array(string),query:string}),
-  search: objectSchema({selected_urls:array(string)}),
-  draft: objectSchema({claims:array(objectSchema({claim:string,passage_ids:array(string)})),gaps:array(string)}),
-  reflect: objectSchema({query:string,gaps:array(string)}),
-  verify: objectSchema({verdicts:array(objectSchema({claim_id:string,verdict:{type:'string',enum:['supported','contradicted','insufficient']},reason:string,evidence:array(objectSchema({passage_id:string,quote:string}))}))})
+  plan: objectSchema({subquestions:array({...string,maxLength:500},4),query:{...string,maxLength:500}}),
+  search: objectSchema({selected_urls:array({...string,maxLength:2000},3)}),
+  draft: objectSchema({claims:array(objectSchema({claim:{...string,maxLength:450},passage_ids:array({...string,maxLength:30},3)})),gaps:array({...string,maxLength:500},3)}),
+  reflect: objectSchema({query:{...string,maxLength:500},gaps:array({...string,maxLength:500},3)}),
+  verify: objectSchema({verdicts:array(objectSchema({claim_id:{...string,maxLength:30},verdict:{type:'string',enum:['supported','contradicted','insufficient']},reason:string,evidence:array(objectSchema({passage_id:{...string,maxLength:30},quote:{...string,maxLength:500}}),3)}))})
 };
 export const MODEL = 'gpt-5.4-mini-2026-03-17';
 // USD * 1,000,000, at published standard prices checked 2026-11-27.

@@ -84,7 +84,7 @@ test('quote validation rejects fabricated evidence and missing verdicts',async()
   const raw=[{claim_id:'C1',verdict:'supported',reason:'It says so.',evidence:[{passage_id:'S1:P1',quote:'This sentence was never written in the source.'}]}];
   assert.equal(validateVerdicts(claims,raw,[src])[0].verdict,'insufficient');
   raw[0].evidence[0].passage_id='S999:P1';assert.equal(validateVerdicts(claims,raw,[src])[0].verdict,'insufficient');
-  assert.throws(()=>validateVerdicts(claims,[],[src]));
+  assert.equal(validateVerdicts(claims,[],[src])[0].verdict,'insufficient');
 });
 test('public URL validation and redirect validation block private network targets',async()=>{
   for(const url of ['http://example.com','https://localhost','https://localhost.','https://foo.local.','https://127.0.0.1','https://2130706433','https://[::1]','https://secret@a.com','https://foo.local','https://x.127.0.0.1.nip.io'])assert.throws(()=>publicURL(url));

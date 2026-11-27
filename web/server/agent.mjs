@@ -15,13 +15,15 @@ function packet(s) {
   return {question:s.question,subquestions:s.subquestions,sources:s.sources.map(({id,url,title,published,passages})=>({id,url,title,published,passages:passages.map(({id,text})=>({id,text}))}))};
 }
 export function validateVerdicts(claims,raw,sources) {
-  if(!Array.isArray(raw) || raw.length!==claims.length) throw new ScoutError('The verifier did not check every claim.',502,'invalid_verification');
-  const passages=new Map(sources.flatMap(s=>s.passages.map(p=>[p.id,{...p,source_id:s.id}]))), seen=new Set();
+  const passages=new Map(sources.flatMap(s=>s.passages.map(p=>[p.id,{...p,source_id:s.id}])));
   return claims.map(claim=>{
-    const matches=raw.filter(v=>v.claim_id===claim.id);
-    if(matches.length!==1 || seen.has(claim.id)) throw new ScoutError('The verifier returned duplicate or missing claims.',502,'invalid_verification');
-    seen.add(claim.id); const v=matches[0];
-    if(!['supported','contradicted','insufficient'].includes(v.verdict) || !Array.isArray(v.evidence) || v.evidence.length>3) throw new ScoutError('Invalid verification verdict.',502,'invalid_verification');
+    const unverified=reason=>({...claim,verdict:'insufficient',reason,evidence:[]});
+    const matches=Array.isArray(raw)?raw.filter(v=>v?.claim_id===claim.id):[];
+    if(matches.length!==1)return unverified('The verifier did not return exactly one check for this claim.');
+    const v=matches[0];
+    if(!['supported','contradicted','insufficient'].includes(v.verdict)||!Array.isArray(v.evidence)||v.evidence.length>3)return unverified('The verifier returned invalid evidence for this claim.');
+    if(typeof v.reason!=='string'||!v.reason.trim()||v.reason.length>600)return unverified('The verifier did not provide a usable explanation.');
+    if(v.evidence.some(e=>!e||typeof e.passage_id!=='string'||typeof e.quote!=='string'||!e.quote.trim()||e.quote.length>500))return unverified('The verifier returned malformed source references.');
     let valid=true;
     const evidence=v.evidence.map(e=>{
       const p=passages.get(e.passage_id), quote=normalized(text(e.quote,'evidence quote',500));
