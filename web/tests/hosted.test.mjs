@@ -87,7 +87,7 @@ test('quote validation rejects fabricated evidence and missing verdicts',async()
   assert.throws(()=>validateVerdicts(claims,[],[src]));
 });
 test('public URL validation and redirect validation block private network targets',async()=>{
-  for(const url of ['http://example.com','https://localhost','https://127.0.0.1','https://2130706433','https://[::1]','https://secret@a.com','https://foo.local','https://x.127.0.0.1.nip.io'])assert.throws(()=>publicURL(url));
+  for(const url of ['http://example.com','https://localhost','https://localhost.','https://foo.local.','https://127.0.0.1','https://2130706433','https://[::1]','https://secret@a.com','https://foo.local','https://x.127.0.0.1.nip.io'])assert.throws(()=>publicURL(url));
   let calls=0;await assert.rejects(readSource({url:'https://example.com'},'S1','test',async()=>{calls++;return new Response(null,{status:302,headers:{location:'http://169.254.169.254'}});}));assert.equal(calls,1);
 });
 test('provider uses constrained tools and rejects invented search URLs',async()=>{
