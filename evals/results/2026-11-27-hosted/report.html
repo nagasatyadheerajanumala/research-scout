@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research Scout report</title><style>body{max-width:850px;margin:40px auto;padding:0 24px;background:#f8f5ef;color:#292f29;font:16px/1.75 system-ui}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}a{color:#42604d}</style><h1>Research Scout</h1><pre># In the MCP 2025-06-18 specification, are tool output schemas required, and how should tools report execution errors?
+
+Research Scout · Complete · 2026-11-27T19:24:15.634Z
+
+## insufficient: Tool output schemas are optional, not required. The docs say tools can optionally define an `output_schema`; if none is declared, the tool may return any `CallToolResult`.
+
+The verifier’s evidence could not be matched to the retrieved passages.
+
+
+## insufficient: When a tool does declare a typed `outputSchema`, successful results must match it via `structuredContent`; by contrast, `isError: true` results are exempt from output-schema validation and their `structuredContent` is unconstrained.
+
+The verifier’s evidence could not be matched to the retrieved passages.
+
+
+## supported: For execution failures, the SDK guidance is to raise/report a `ToolError` for failures of execution so the model sees the consequence and can recover; examples include timeouts, missing rows, or a misspelled title.
+
+The guidance explicitly says to raise `ToolError` for execution failures and gives examples like timeouts, missing rows, and misspelled titles.
+
+&gt; Raise ToolError for a failure of execution
+
+Source: S5
+&gt; A misspelled title, an upstream API that timed out, a row that doesn&#39;t exist
+
+Source: S5
+
+## insufficient: A tool error is represented in the protocol result as an `is_error=True` / `isError: true` half-result rather than a normal success payload; the client can read and react to that error result.
+
+The sources do establish `isError: true` tool error results, but they do not clearly state that tool execution failures are always represented as a special half-result instead of a normal payload in the protocol, nor do they directly describe client reaction in the way claimed.
+
+&gt; ToolErrorResult = CallToolResult &amp; object
+
+Source: S3
+&gt; A tool error result. Exempt from outputSchema validation
+
+Source: S3
+
+## Open questions
+
+- The supplied passages do not include the exact 2025-06-18 normative spec text for tools, only SDK documentation and a changelog page.
+- No passage explicitly shows the full wire-format fields required in a tool-error result beyond `isError: true` and unconstrained `structuredContent`.
+- The sources do not state whether there is a separate top-level error object for tool failures versus a result object with `isError: true`.
+
+## Sources
+
+S1: https://modelcontextprotocol.io/specification/draft/changelog
+https://modelcontextprotocol.io/specification/draft/changelog
+Published: Unknown
+
+S2: https://ruby.sdk.modelcontextprotocol.io/server/tools/
+https://ruby.sdk.modelcontextprotocol.io/server/tools/
+Published: 2026-11-19T04:57:09.000Z
+
+S3: https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp
+https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp
+Published: Unknown
+
+S4: https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html
+https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html
+Published: Unknown
+
+S5: https://py.sdk.modelcontextprotocol.io/servers/handling-errors/
+https://py.sdk.modelcontextprotocol.io/servers/handling-errors/
+Published: Unknown
+
+## Search trail
+
+Round 1: MCP 2025-06-18 specification tool output schema required execution errors site:modelcontextprotocol.io/specification
+Round 2: site:modelcontextprotocol.io/specification/2025-06-18 tool result outputSchema isError execution errors MCP
+
+## Limits
+
+Supported means a model judged the claim against retrieved excerpts and its quotations matched. It is not a guarantee of truth. Coverage is limited to two search rounds and up to six HTML or text sources. PDFs, paywalls and JavaScript-only pages may be missed.
+The search did not return a valid bounded search record.
+The search did not return a valid bounded search record.</pre><h2>Open the sources</h2><ul><li><a href="https://modelcontextprotocol.io/specification/draft/changelog" rel="noreferrer">S1: https://modelcontextprotocol.io/specification/draft/changelog</a></li><li><a href="https://ruby.sdk.modelcontextprotocol.io/server/tools/" rel="noreferrer">S2: https://ruby.sdk.modelcontextprotocol.io/server/tools/</a></li><li><a href="https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp" rel="noreferrer">S3: https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp</a></li><li><a href="https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html" rel="noreferrer">S4: https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html</a></li><li><a href="https://py.sdk.modelcontextprotocol.io/servers/handling-errors/" rel="noreferrer">S5: https://py.sdk.modelcontextprotocol.io/servers/handling-errors/</a></li></ul></html>

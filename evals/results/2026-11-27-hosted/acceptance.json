@@ -1,0 +1,18 @@
+{
+  "tested_at": "2026-11-27",
+  "deployment": "https://dheerajanumala.com/research-scout/app/",
+  "source_revision": "8a761f5",
+  "execution_checks": {
+    "execution_completed": true,
+    "two_search_rounds": true,
+    "actual_source_reads": true,
+    "verification_in_both_rounds": true,
+    "eight_successful_provider_steps": true,
+    "all_final_claims_have_verdicts": true,
+    "no_private_passages_exported": true
+  },
+  "quality_result": "Partial evidence coverage: exact requested specification was not retrieved. One final claim supported; three unverified. This does not establish benchmark accuracy.",
+  "testing_history": "Same private test session was explicitly reset with user approval after transport and search-event parsing failures. Historical errors remain in report.json. No automatic paid retries.",
+  "provider_reported_cost_estimate_usd": 0.053561,
+  "billing_note": "Estimate from successful response token counts and completed search events, not an invoice. Conservative search allowances and failed-step reservations are tracked separately in D1."
+}

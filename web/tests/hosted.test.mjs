@@ -107,3 +107,15 @@ test('provider uses Workers-compatible manual redirects without forwarding crede
   let calls=0;const p=new OpenAIProvider('fixture-key',async(url,opts)=>{calls++;assert.equal(url,'https://api.openai.com/v1/responses');assert.equal(opts.redirect,'manual');return new Response(null,{status:302,headers:{location:'https://other.example.com/'}});});
   await assert.rejects(p.complete('plan','plan',{question:'test'}),/could not complete/);assert.equal(calls,1);
 });
+test('search accepts completed events without inventing missing query metadata',async()=>{
+  const events=[{type:'web_search_call',status:'completed',action:{type:'search',sources:[{url:'https://example.com/real'}]}},{type:'web_search_call',status:'incomplete',action:{type:'search',query:'never executed',sources:[{url:'https://example.com/unexecuted'}]}}];
+  const p=new OpenAIProvider('fixture',async()=>Response.json({status:'completed',usage:{input_tokens:100,output_tokens:100},output:[...events,{type:'message',content:[{type:'output_text',text:'{"selected_urls":["https://example.com/real","https://example.com/unexecuted"]}'}]}]}));
+  const result=await p.complete('search','search',{query:'requested query'});
+  assert.equal(result.usage.search_calls,1);assert.deepEqual(result.data.queries,[]);assert.equal(result.data.sources.length,1);
+});
+test('search accounts for two completed search events, rejecting a third',async()=>{
+  const events=[1,2].map(n=>({type:'web_search_call',status:'completed',action:{type:'search',query:'query '+n,sources:[{url:'https://example.com/real'}]}}));
+  const p=new OpenAIProvider('fixture',async()=>Response.json({status:'completed',usage:{input_tokens:100,output_tokens:100},output:[...events,{type:'message',content:[{type:'output_text',text:'{"selected_urls":["https://example.com/real"]}'}]}]}));
+  assert.equal((await p.complete('search','search',{query:'requested'})).usage.search_calls,2);
+  events.push(events[0]);await assert.rejects(p.complete('search','search',{query:'requested'}),/bounded search/);
+});

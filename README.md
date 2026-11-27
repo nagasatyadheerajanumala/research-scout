@@ -4,7 +4,13 @@
 
 Research Scout takes a question through an actual loop: plan searches → discover sources on the web → read source passages → draft claims → verify each claim in a separate model call → research gaps or counterevidence → verify again. It produces a report that separates supported claims, contradicted claims, and insufficient evidence.
 
-[Project page](https://dheerajanumala.com/research-scout) · [Saved live research report](https://dheerajanumala.com/research-scout-demo/)
+[Project page](https://dheerajanumala.com/research-scout) · [Web app beta](https://dheerajanumala.com/research-scout/app/) · [Saved CLI research report](https://dheerajanumala.com/research-scout-demo/)
+
+## Use it in your browser
+
+The hosted beta in [`web/`](web/) uses OpenAI API web search, direct source reads, follow-up research and separate claim verification. It includes progress, private session access, and HTML/Markdown/JSON downloads. Cloudflare Pages Functions run the backend; D1 persists the job and enforces a shared daily budget. The key is a server-side secret, never part of the browser bundle.
+
+See [`web/README.md`](web/README.md) for deployment, the 24-hour access window, concurrency and spending controls, and the smaller hosted research limits. The browser must remain open while research progresses. The Python CLI below is still available for larger local runs.
 
 ## Start with the code
 
@@ -17,6 +23,8 @@ Research Scout takes a question through an actual loop: plan searches → discov
 | [`models.py`](research_scout/models.py) | Restricted Codex CLI adapter using your existing sign-in |
 | [`agent_report.py`](research_scout/agent_report.py) | HTML, Markdown, audit JSON, and separate local evidence snapshots |
 | [`cli.py`](research_scout/cli.py) | Commands and options |
+| [`web/server/`](web/server/) | Hosted API, OpenAI provider, durable research steps, access and budget controls |
+| [`web/public/`](web/public/) | Browser question form, progress, report and downloads |
 | [`tests/`](tests/) · [`evals/`](evals/) | Offline failure-path tests and live acceptance checks |
 
 ## Run real research
@@ -31,7 +39,7 @@ python3 -m research_scout research \
   "In MCP 2025-06-18, is outputSchema mandatory, and how should tools signal execution errors?"
 ```
 
-Open the printed `index.html` path. The full workflow runs locally; the website contains a saved result, not a hosted research endpoint. Research Scout never publishes a report or emails it automatically.
+Open the printed `index.html` path. This CLI workflow runs locally. The separate web application uses a hosted OpenAI API backend. Neither mode automatically publishes or emails a report.
 
 For an installed command, use a virtual environment and `python3 -m pip install .`, then `research-scout research "your question"`.
 

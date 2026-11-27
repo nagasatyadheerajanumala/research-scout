@@ -1,0 +1,253 @@
+{
+  "status": "complete",
+  "question": "In the MCP 2025-06-18 specification, are tool output schemas required, and how should tools report execution errors?",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "created_at": "2026-11-27T19:24:15.634Z",
+  "round": 2,
+  "stage": "done",
+  "subquestions": [
+    "In the MCP 2025-06-18 specification, does the protocol require tools to define output schemas, or are they optional/omitted by default?",
+    "What does the MCP 2025-06-18 specification say about the structure and purpose of tool result/output content versus declared schemas?",
+    "According to the specification, how should a tool indicate execution failure or runtime errors to the client, including any error objects or result fields?"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "claim": "Tool output schemas are optional, not required. The docs say tools can optionally define an `output_schema`; if none is declared, the tool may return any `CallToolResult`.",
+      "passage_ids": [
+        "S2:P9",
+        "S3:P34"
+      ],
+      "verdict": "insufficient",
+      "reason": "The verifier\u2019s evidence could not be matched to the retrieved passages.",
+      "evidence": []
+    },
+    {
+      "id": "C2",
+      "claim": "When a tool does declare a typed `outputSchema`, successful results must match it via `structuredContent`; by contrast, `isError: true` results are exempt from output-schema validation and their `structuredContent` is unconstrained.",
+      "passage_ids": [
+        "S3:P33",
+        "S3:P34"
+      ],
+      "verdict": "insufficient",
+      "reason": "The verifier\u2019s evidence could not be matched to the retrieved passages.",
+      "evidence": []
+    },
+    {
+      "id": "C3",
+      "claim": "For execution failures, the SDK guidance is to raise/report a `ToolError` for failures of execution so the model sees the consequence and can recover; examples include timeouts, missing rows, or a misspelled title.",
+      "passage_ids": [
+        "S5:P5"
+      ],
+      "verdict": "supported",
+      "reason": "The guidance explicitly says to raise `ToolError` for execution failures and gives examples like timeouts, missing rows, and misspelled titles.",
+      "evidence": [
+        {
+          "passage_id": "S5:P5",
+          "source_id": "S5",
+          "quote": "Raise ToolError for a failure of execution"
+        },
+        {
+          "passage_id": "S5:P5",
+          "source_id": "S5",
+          "quote": "A misspelled title, an upstream API that timed out, a row that doesn't exist"
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "claim": "A tool error is represented in the protocol result as an `is_error=True` / `isError: true` half-result rather than a normal success payload; the client can read and react to that error result.",
+      "passage_ids": [
+        "S5:P9",
+        "S3:P33"
+      ],
+      "verdict": "insufficient",
+      "reason": "The sources do establish `isError: true` tool error results, but they do not clearly state that tool execution failures are always represented as a special half-result instead of a normal payload in the protocol, nor do they directly describe client reaction in the way claimed.",
+      "evidence": [
+        {
+          "passage_id": "S3:P33",
+          "source_id": "S3",
+          "quote": "ToolErrorResult = CallToolResult & object"
+        },
+        {
+          "passage_id": "S3:P33",
+          "source_id": "S3",
+          "quote": "A tool error result. Exempt from outputSchema validation"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    "The supplied passages do not include the exact 2025-06-18 normative spec text for tools, only SDK documentation and a changelog page.",
+    "No passage explicitly shows the full wire-format fields required in a tool-error result beyond `isError: true` and unconstrained `structuredContent`.",
+    "The sources do not state whether there is a separate top-level error object for tool failures versus a result object with `isError: true`."
+  ],
+  "errors": [
+    {
+      "stage": "search",
+      "message": "The search did not return a valid bounded search record."
+    },
+    {
+      "stage": "search",
+      "message": "The search did not return a valid bounded search record.",
+      "diagnostics": {
+        "search_calls": 2,
+        "action_types": [
+          "search",
+          "search"
+        ],
+        "output_types": [
+          "web_search_call",
+          "reasoning",
+          "web_search_call",
+          "reasoning",
+          "message"
+        ]
+      }
+    }
+  ],
+  "searches": [
+    {
+      "round": 1,
+      "query": "MCP 2025-06-18 specification tool output schema required execution errors site:modelcontextprotocol.io/specification",
+      "executed_queries": [
+        "MCP 2025-06-18 specification tool output schema required execution errors site:modelcontextprotocol.io/specification"
+      ],
+      "selected": [
+        "https://modelcontextprotocol.io/specification/draft/changelog",
+        "https://ruby.sdk.modelcontextprotocol.io/server/tools/",
+        "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp"
+      ]
+    },
+    {
+      "round": 2,
+      "query": "site:modelcontextprotocol.io/specification/2025-06-18 tool result outputSchema isError execution errors MCP",
+      "executed_queries": [
+        "site:modelcontextprotocol.io/specification/2025-06-18 tool result outputSchema isError execution errors MCP"
+      ],
+      "selected": [
+        "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html",
+        "https://py.sdk.modelcontextprotocol.io/servers/handling-errors/"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "stage": "plan",
+      "round": 1,
+      "input_tokens": 139,
+      "output_tokens": 152,
+      "search_calls": 0,
+      "cost_microusd": 789
+    },
+    {
+      "stage": "search",
+      "round": 1,
+      "input_tokens": 8658,
+      "output_tokens": 161,
+      "search_calls": 1,
+      "cost_microusd": 17218
+    },
+    {
+      "stage": "draft",
+      "round": 1,
+      "input_tokens": 1876,
+      "output_tokens": 541,
+      "search_calls": 0,
+      "cost_microusd": 3842
+    },
+    {
+      "stage": "verify",
+      "round": 1,
+      "input_tokens": 2179,
+      "output_tokens": 423,
+      "search_calls": 0,
+      "cost_microusd": 3538
+    },
+    {
+      "stage": "reflect",
+      "round": 1,
+      "input_tokens": 780,
+      "output_tokens": 191,
+      "search_calls": 0,
+      "cost_microusd": 1445
+    },
+    {
+      "stage": "search",
+      "round": 2,
+      "input_tokens": 8820,
+      "output_tokens": 236,
+      "search_calls": 1,
+      "cost_microusd": 17677
+    },
+    {
+      "stage": "draft",
+      "round": 2,
+      "input_tokens": 2888,
+      "output_tokens": 446,
+      "search_calls": 0,
+      "cost_microusd": 4173
+    },
+    {
+      "stage": "verify",
+      "round": 2,
+      "input_tokens": 3199,
+      "output_tokens": 551,
+      "search_calls": 0,
+      "cost_microusd": 4879
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://modelcontextprotocol.io/specification/draft/changelog",
+      "retrieved_url": "https://modelcontextprotocol.io/specification/draft/changelog",
+      "title": "https://modelcontextprotocol.io/specification/draft/changelog",
+      "published": null,
+      "text_sha256": "15be2a0bb3ccf382101d06036cbf402e9c2835439d58e53a22aad1bb0fd8bd50",
+      "retrieved_at": "2026-11-27T19:28:22.047Z",
+      "passage_count": 2
+    },
+    {
+      "id": "S2",
+      "url": "https://ruby.sdk.modelcontextprotocol.io/server/tools/",
+      "retrieved_url": "https://ruby.sdk.modelcontextprotocol.io/server/tools/",
+      "title": "https://ruby.sdk.modelcontextprotocol.io/server/tools/",
+      "published": "2026-11-19T04:57:09.000Z",
+      "text_sha256": "4ed8ed0e3789ad39b9ecf4588a32da5d656c0f0de8824eac2b109f4fba1f89ea",
+      "retrieved_at": "2026-11-27T19:28:22.577Z",
+      "passage_count": 2
+    },
+    {
+      "id": "S3",
+      "url": "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp",
+      "retrieved_url": "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp",
+      "title": "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp",
+      "published": null,
+      "text_sha256": "4df6fddb929208a9434c0e4a2189171ba06b45136162f14fd731854fcd40e365",
+      "retrieved_at": "2026-11-27T19:28:23.133Z",
+      "passage_count": 2
+    },
+    {
+      "id": "S4",
+      "url": "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html",
+      "retrieved_url": "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html",
+      "title": "https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/mcp.html",
+      "published": null,
+      "text_sha256": "4df6fddb929208a9434c0e4a2189171ba06b45136162f14fd731854fcd40e365",
+      "retrieved_at": "2026-11-27T19:28:35.616Z",
+      "passage_count": 2
+    },
+    {
+      "id": "S5",
+      "url": "https://py.sdk.modelcontextprotocol.io/servers/handling-errors/",
+      "retrieved_url": "https://py.sdk.modelcontextprotocol.io/servers/handling-errors/",
+      "title": "https://py.sdk.modelcontextprotocol.io/servers/handling-errors/",
+      "published": null,
+      "text_sha256": "d90b82153114f23e3457467eb66b925b1cb11b423750e94aa1d41e5458c5ae03",
+      "retrieved_at": "2026-11-27T19:28:36.175Z",
+      "passage_count": 2
+    }
+  ],
+  "limitation": "Supported means a model judged the claim against retrieved excerpts and its quotations matched. It is not a guarantee of truth. Coverage is limited to two search rounds and up to six HTML or text sources. PDFs, paywalls and JavaScript-only pages may be missed."
+}

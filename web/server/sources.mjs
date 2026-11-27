@@ -47,6 +47,6 @@ export async function readSource(source, id, question, request=fetch) {
   const parsed=/html/i.test(mime)?extractHTML(raw):{title:source.title,text:normalized(raw),published:null};
   if(parsed.text.length<80 || parsed.text.length>500000)throw new ScoutError('The source did not contain usable bounded text.');
   if(parsed.published && Date.parse(parsed.published)>Date.now())throw new ScoutError('The source has a future publication date.');
-  return {id,url:original,retrieved_url:url,title:String(source.title || parsed.title).slice(0,300),published:parsed.published,
+  return {id,url:original,retrieved_url:url,title:String(parsed.title && parsed.title!=='Source document'?parsed.title:source.title||new URL(original).hostname).slice(0,300),published:parsed.published,
     text_sha256:await hash(parsed.text),passages:selectPassages(parsed.text,question,id),retrieved_at:new Date().toISOString()};
 }

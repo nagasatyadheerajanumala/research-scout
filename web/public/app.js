@@ -53,14 +53,22 @@ function renderClaims(){
 async function run(){
   const mine=++generation;setBusy(true);$('resume').hidden=true;notice('');
   try{
-    if(!current){current=await request('/jobs','POST',{id:session.id,question:session.question});render(current);}
+    if(!current){
+      try{current=await request('/jobs','POST',{id:session.id,question:session.question});render(current);}
+      catch(e){
+        // A rejected start never created a resumable report. Don't persist a
+        // phantom session that turns the real error into a 404 after refresh.
+        if(e.status && e.status<500){session=null;saveSession();$('progress-section').hidden=true;}
+        throw e;
+      }
+    }
     while(current.status==='running'&&generation===mine){
       const result=await request(`/jobs/${session.id}/step`,'POST',undefined,current.version);
       if(generation!==mine)return;render(result);
       if(result.status==='running')await new Promise(r=>setTimeout(r,result.busy?2200:250));
     }
     if(generation===mine&&current.status!=='running'){$('report-heading').focus({preventScroll:true});}
-  }catch(e){if(generation===mine){notice(e.name==='TimeoutError'?'The connection timed out. Resume to check the saved step; it will not be submitted twice.':e.message);$('resume').hidden=false;}}
+  }catch(e){if(generation===mine){notice(e.name==='TimeoutError'?'The connection timed out. Resume to check the saved step; it will not be submitted twice.':e.message);$('resume').hidden=!session;}}
   finally{if(generation===mine)setBusy(false);}
 }
 $('question').addEventListener('input',()=>$('char-count').textContent=$('question').value.length+' / 800');
@@ -94,7 +102,14 @@ async function init(){
   try{const cfg=await request('/config');available=cfg.available;$('availability').textContent=available?'Ready to investigate':'Temporarily unavailable';if(!available)notice('Live research is being configured or has been paused. You can explore the saved example on the project page.');}
   catch{notice('The research service could not be reached. Please try again later.');$('availability').textContent='Unavailable';}
   try{session=JSON.parse(sessionStorage.getItem(STORAGE));}catch{}
-  if(session){$('question').value=session.question;$('question').dispatchEvent(new Event('input'));try{render(await request(`/jobs/${session.id}`));if(current.status==='running')await run();else if(current.status==='deleted'){session=null;current=null;saveSession();}}catch(e){notice(e.message);session=null;saveSession();}}
+  if(session){
+    $('question').value=session.question;$('question').dispatchEvent(new Event('input'));
+    try{render(await request(`/jobs/${session.id}`));if(current.status==='running')await run();else if(current.status==='deleted'){session=null;current=null;saveSession();}}
+    catch(e){
+      if(e.status===404){session=null;current=null;saveSession();notice('Your previous session is no longer available. Your question is still here—start a new investigation below.');}
+      else{notice(e.message);$('progress-section').hidden=false;$('resume').hidden=false;}
+    }
+  }
   setBusy(false);
 }
 init();
