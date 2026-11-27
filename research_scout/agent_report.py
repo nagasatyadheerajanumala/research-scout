@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 from html import escape as e
+from hashlib import sha256
 import json
 from pathlib import Path
 
@@ -39,6 +40,8 @@ def render_agent_markdown(r):
 
 
 def render_agent_html(r):
+    assets = Path(__file__).parent / 'assets'
+    asset_version = sha256((assets/'report.css').read_bytes() + (assets/'report.js').read_bytes()).hexdigest()[:12]
     supported = sum(c["verdict"] == "supported" for c in r["claims"])
     rounds = len([t for t in r['trace'] if t['stage'] == 'round'])
     claims = []
@@ -56,7 +59,7 @@ def render_agent_html(r):
     gaps = ''.join(f'<li>{e(x)}</li>' for x in r['not_verified'])
     trace = e(json.dumps({"stop_reason":r['stop_reason'],"budget":r['budget'],"trace":r['trace'],"errors":r['errors'],"provider_calls":r['provider_calls']},indent=2))
     empty = '<p class="empty">No claims passed verification. The question remains unresolved.</p>' if not r['claims'] else ''
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Research Scout — {e(r['question'])}</title><meta name="description" content="A research agent report with live search, follow-up questions, and individually verified claims."><link rel="stylesheet" href="report.css"><script src="report.js" defer></script></head><body><a class="skip" href="#main">Skip to research report</a><header class="masthead"><a class="brand" href="https://dheerajanumala.com/research-scout">Research Scout<span>.</span></a><span class="edition">Research report / v0.2</span></header><main id="main">
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Research Scout — {e(r['question'])}</title><meta name="description" content="A research agent report with live search, follow-up questions, and individually verified claims."><link rel="stylesheet" href="report.css?v={asset_version}"><script src="report.js?v={asset_version}" defer></script></head><body><a class="skip" href="#main">Skip to research report</a><header class="masthead"><a class="brand" href="https://dheerajanumala.com/research-scout">Research Scout<span>.</span></a><span class="edition">Research report / v0.2</span></header><main id="main">
 <section class="hero"><p class="eyebrow">Web research · follow-up · claim verification</p><h1>{e(r['question'])}</h1><p class="intro">The answer, the evidence, and the research that connected them.</p><div class="report-stats"><div><strong>{supported} / {len(r['claims'])}</strong><span>claims supported</span></div><div><strong>{rounds}</strong><span>research rounds</span></div><div><strong>{len(r['sources'])}</strong><span>sources read</span></div></div><div class="actions"><a href="report.md" download>Download Markdown</a><a href="report.json" download>Download audit JSON</a><a href="#trail">Follow the research</a></div></section>
 <aside class="scope"><strong>What “supported” means here</strong><p>A separate model call judged each claim against fetched source passages. Code checked that its evidence quotes actually occur in those passages. A model can still miss context or make mistakes; this is source-based verification, not proof that the world matches the sources.</p><p>Saved run: {e(r['generated_at'][:19].replace('T',' '))} UTC. Execution status: {e(r['status'])}. This page does not run new searches.</p></aside>
 <section><div class="section-top"><div><p class="eyebrow">Claim by claim</p><h2>What the evidence supports.</h2></div><label class="filter" hidden>Show claims<select id="claim-filter"><option value="all">All verdicts</option><option value="supported">Supported</option><option value="rejected">Not accepted</option></select></label></div><p id="claim-count" role="status" aria-live="polite"></p><div class="claim-grid">{''.join(claims)}</div>{empty}</section>
