@@ -63,7 +63,7 @@ export function makeHandler({provider,sourceReader,clock}={}) {
         await store.finish(row,lease,state,state.stage==='done'?'complete':'running');
       } catch(e) {
         // Preserve only the previous committed state on a malformed/interrupted paid step.
-        row.state.errors.push({stage:row.state.stage,message:e instanceof ScoutError?e.message:'This research step could not finish. It was not retried.'});
+        row.state.errors.push({stage:row.state.stage,message:e instanceof ScoutError?e.message:'This research step could not finish. It was not retried.',...(e.diagnostics?{diagnostics:e.diagnostics}:{})});
         await store.finish(row,lease,row.state,'failed');
       }
       return json(view(await store.get(row.id,tokenHash)));

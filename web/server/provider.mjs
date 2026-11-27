@@ -43,7 +43,11 @@ export class OpenAIProvider {
     let result;
     try { result=JSON.parse(parts.filter(p=>p.type==='output_text').map(p=>p.text).join('')); } catch { throw new ScoutError('The model returned invalid structured output.',502,'invalid_model_output'); }
     if (search) {
-      if (!queries.length || searchCalls > 1) throw new ScoutError('The search did not return a valid bounded search record.',502,'invalid_search');
+      if (!queries.length || searchCalls > 1) {
+        const error=new ScoutError('The search did not return a valid bounded search record.',502,'invalid_search');
+        error.diagnostics={search_calls:searchCalls,action_types:output.filter(i=>i.type==='web_search_call').map(i=>String(i.action?.type||'missing').slice(0,50)),output_types:output.map(i=>String(i.type).slice(0,50))};
+        throw error;
+      }
       result.sources=texts(result.selected_urls,'selected sources',3,2000).map(url=>{try{return known.get(publicURL(url));}catch{return null;}}).filter(Boolean);
       if (!result.sources.length) throw new ScoutError('No selected URL could be matched to actual search results.',422,'no_sources');
       result.queries=queries.map(q=>String(q).slice(0,500));
